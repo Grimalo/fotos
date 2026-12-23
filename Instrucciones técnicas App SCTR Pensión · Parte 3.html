@@ -1,11 +1,116 @@
 https://mapfrecorp-my.sharepoint.com/personal/sctrpension_mapfre_com_pe
 
 
-PASO ACTUAL
-En scrPanel → OnVisible, haz clic al final de todo el texto (después del último )) y pega:
-
-;;
-ClearCollect(
-    colAusentesHoy;
-    AddColumns(Filter(Pen_Ausencias; FechaCorte <= Today() && FechaRegreso > Today()); EjecutivoId; Ejecutivo.Id)
-)
+Set(varGuardando; true);;
+Set(varErrReg; "");;
+Set(varErrCarga; false);;
+With(
+    {
+        esNuevo: IsBlank(varAsegurado);
+        port: If(
+            IsBlank(varAsegurado);
+            varAsignado;
+            LookUp(colEjecutivos; ID = Coalesce(varAsegurado.Activo.Id; varAsegurado.Titular.Id))
+        );
+        nombre: Upper(Trim(
+            If(
+                IsBlank(varAsegurado);
+                txtApePat.Text & " " & txtApeMat.Text & " " & txtNombres.Text;
+                varAsegurado.ApellidoPaterno & " " & varAsegurado.ApellidoMaterno & " " & varAsegurado.Nombres
+            )
+        ));
+        ruc: Trim(txtRuc.Text);
+        numsin: Trim(txtNumsin.Text)
+    };
+    If(
+        esNuevo && IsBlank(varEmpresa);
+        If(
+            IsError(
+                Patch(Empresas; Defaults(Empresas); {Title: Upper(Trim(txtRazonSocial.Text)); RUC: ruc; Activo: true})
+            );
+            Set(varErrReg; "No se pudo registrar el contratante en Empresas. No se guardó nada.")
+        )
+    );;
+    If(
+        varErrReg = "" && esNuevo;
+        If(
+            IsError(
+                Patch(
+                    Pen_AsignacionAsegurados;
+                    Defaults(Pen_AsignacionAsegurados);
+                    {
+                        Title: varDniBuscado;
+                        TipoDoc: {Value: drpTipoDocId.Selected.Value};
+                        ApellidoPaterno: Upper(Trim(txtApePat.Text));
+                        ApellidoMaterno: Upper(Trim(txtApeMat.Text));
+                        Nombres: Upper(Trim(txtNombres.Text));
+                        NroSiniestroRef: numsin;
+                        FechaSiniestro: dteFechaSin.SelectedDate;
+                        Causa: {Id: drpCausa.Selected.ID; Value: drpCausa.Selected.Title};
+                        Consecuencia: {Id: drpConsecuencia.Selected.ID; Value: drpConsecuencia.Selected.Title};
+                        RUC: ruc;
+                        Importante: !IsBlank(varCliImp);
+                        Via: {Value: "Administrativo"};
+                        EstadoCarga: {Value: "Pendiente"};
+                        Titular: {Id: port.ID; Value: port.Title};
+                        Activo: {Id: port.ID; Value: port.Title};
+                        IdTitular: port.ID;
+                        IdActivo: port.ID;
+                        Origen: {Value: "App"}
+                    }
+                )
+            );
+            Set(varErrReg; "No se pudo crear el asegurado en el padrón. Si el contratante era nuevo, ya quedó en Empresas.")
+        )
+    );;
+    If(
+        varErrReg = "";
+        If(
+            IsError(
+                Patch(
+                    Pen_Ingresos;
+                    LookUp(Pen_Ingresos; ID = varIngSel.ID);
+                    {
+                        Estado: {Value: "Registrado"};
+                        NroDoc: varDniBuscado;
+                        NUMSIN: numsin;
+                        TipoDocumento: {Id: drpTipoIngreso.Selected.ID; Value: drpTipoIngreso.Selected.Title};
+                        PlazoMaximo: drpTipoIngreso.Selected.PlazoDiasHabiles;
+                        FechaLimite: varFechaLimite;
+                        AseguradoNombre: nombre;
+                        Importante: If(esNuevo; !IsBlank(varCliImp); varAsegurado.Importante);
+                        Portador: {Id: port.ID; Value: port.Title};
+                        PortadorId: port.ID;
+                        Activo: {Id: port.ID; Value: port.Title}
+                    }
+                )
+            );
+            Set(varErrReg; If(esNuevo; "El asegurado quedó en el padrón, pero no se pudo registrar el ingreso. Vuelve a buscar el DNI y registra el documento."; "No se pudo registrar el ingreso. Inténtalo de nuevo."))
+        )
+    );;
+    If(
+        varErrReg = "";
+        If(
+            esNuevo;
+            With(
+                {fila: LookUp(Pen_PesosPool; EjecutivoId = port.ID && Pool.Value = varPool)};
+                If(
+                    IsBlank(fila) || IsError(Patch(Pen_PesosPool; fila; {ContP: Coalesce(fila.ContP; 0) + 1}));
+                    Set(varErrCarga; true)
+                )
+            )
+        );;
+        If(
+            esNuevo && varErrCarga;
+            Notify("Registrado y asignado a " & port.Title & ", pero no se sumó su carga en el pool " & varPool & ". Avisa al jefe para corregir su ContP."; NotificationType.Warning);
+            Notify("Registrado y asignado a " & port.Title & "."; NotificationType.Success)
+        );;
+        ClearCollect(colEjecutivos; Filter(Pen_Ejecutivos; Estado.Value = "Activo"));;
+        ClearCollect(colPesos; Filter(Pen_PesosPool; Activo = true));;
+        Set(varIngSel; Blank());;
+        Set(varDniBuscado; "");;
+        Set(varAsegurado; Blank());
+        Notify(varErrReg; NotificationType.Error)
+    )
+);;
+Set(varGuardando; false)
