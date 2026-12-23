@@ -1,9 +1,17 @@
 https://mapfrecorp-my.sharepoint.com/personal/sctrpension_mapfre_com_pe
 
 
-scrConfig → OnVisible. Borra todo y pega:
-Set(varCfgTab; "pesos");;
-ClearCollect(colPesos; Filter(Pen_PesosPool; Activo = true))
-App → Formulas. Al final, agrega:
-nfPuedeConfigurar = nfRol in ["Encargada"; "Jefe"];
-nfEsJefe = nfRol = "Jefe";
+Navigate(
+    Switch(
+        ThisItem.Id;
+        "panel"; scrPanel;
+        "registrar"; scrRegistrar;
+        "ingresos"; scrIngresos;
+        "padron"; scrPadron;
+        "carga"; scrCarga;
+        "ausencias"; scrAusencias;
+        "config"; scrConfig;
+        scrPanel
+    );
+    ScreenTransition.None
+)
