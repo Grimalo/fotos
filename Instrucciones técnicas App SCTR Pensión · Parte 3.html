@@ -1,1 +1,18 @@
 https://mapfrecorp-my.sharepoint.com/personal/sctrpension_mapfre_com_pe
+
+
+OnVisible de scrPadron. Borra lo que tiene y pega:
+Set(varVista; "padron");;
+ClearCollect(colEjecutivos; Filter(Pen_Ejecutivos; Estado.Value = "Activo"))
+Desplegable de ejecutivos. En drpPadEjecutivo → panel derecho → Value → Title.
+Menú. En galMenu → OnSelect de las 4 pantallas (scrPanel, scrRegistrar, scrIngresos y scrPadron), borra lo que tiene y pega:
+Navigate(
+    Switch(
+        ThisItem.Id;
+        "panel"; scrPanel;
+        "registrar"; scrRegistrar;
+        "ingresos"; scrIngresos;
+        "padron"; scrPadron;
+        scrPanel
+    );
+    ScreenTransition.None
