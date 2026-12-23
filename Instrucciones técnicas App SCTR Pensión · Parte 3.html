@@ -1,39 +1,11 @@
 https://mapfrecorp-my.sharepoint.com/personal/sctrpension_mapfre_com_pe
 
 
-1. scrPanel → OnVisible. No borres lo que ya tiene. Al final, agrega esto:
+PASO ACTUAL
+En scrPanel → OnVisible, haz clic al final de todo el texto (después del último )) y pega:
 
 ;;
-If(
-    nfRol <> "Ejecutivo";
-    ClearCollect(colEjecutivos; Filter(Pen_Ejecutivos; Estado.Value = "Activo"));;
-    Set(varPorRegistrar; CountRows(Filter(Pen_Ingresos; Estado.Value = "Por registrar")));;
-    Set(varIngresosHoy; CountRows(Filter(Pen_Ingresos; FechaRecepcion = Today())));;
-    Set(varSinResponder; CountRows(Filter(Pen_Ingresos; Estado.Value = "Registrado" && FechaRespuesta = Blank())));;
-    ClearCollect(
-        colPanelEj;
-        ForAll(
-            colEjecutivos As e;
-            {
-                EjecutivoId: e.ID;
-                Nombre: e.Title;
-                Recibe: e.RecibeCasos;
-                SinResp: CountRows(Filter(Pen_Ingresos; PortadorId = e.ID && Estado.Value = "Registrado" && FechaRespuesta = Blank()));
-                Vencidos: CountRows(Filter(Pen_Ingresos; PortadorId = e.ID && Estado.Value = "Registrado" && FechaRespuesta = Blank() && FechaLimite < Today()));
-                Pendientes: Coalesce(e.ContActivo; 0);
-                Cubre: Coalesce(e.ContCubre; 0)
-            }
-        )
-    );;
-    Set(varVencidos; Sum(colPanelEj; Vencidos))
+ClearCollect(
+    colAusentesHoy;
+    AddColumns(Filter(Pen_Ausencias; FechaCorte <= Today() && FechaRegreso > Today()); EjecutivoId; Ejecutivo.Id)
 )
-
-Agregué la última línea, varVencidos, porque la guía la usa en un indicador pero nunca la define.
-
-2. Debajo de eso, en el mismo OnVisible, copia la línea ClearCollect(colAusentesHoy; ...) completa tal como está en scrRegistrar → OnVisible, con ;; antes. Así lo pide la guía.
-
-3. lblPanGenAyuda → Text. Borra todo y pega:
-
-"Situación al " & Text(Today(); "dddd dd/mm/yyyy"; "es-PE")
-
-4. Selecciona lblPanGenAyuda, que está dentro de conPanelGeneral, y pega el YAML. Los indicadores y la lista de ejecutivas deberían quedar dentro de conPanelGeneral, debajo de esa etiqueta.
