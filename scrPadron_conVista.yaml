@@ -1,3 +1,15 @@
+Detalles:
+(124,7) : error PA1011 : The keyword 'Variant' is required but is missing or empty.
+(236,7) : error PA1011 : The keyword 'Variant' is required but is missing or empty.
+(491,7) : error PA1011 : The keyword 'Variant' is required but is missing or empty.
+(606,7) : error PA1011 : The keyword 'Variant' is required but is missing or empty.
+(775,7) : error PA1011 : The keyword 'Variant' is required but is missing or empty.
+
+Note:
+Make sure to use the Source Code schema, which is the only supported format. To learn more: https://go.microsoft.com/fwlink/?linkid=2299600
+
+Identificador de sesión: 89b7d109-975a-4af6-8486-28d9062d05a0
+
 - lblCfgTitulo:
     Control: Label@2.5.1
     Properties:
