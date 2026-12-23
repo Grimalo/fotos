@@ -1,24 +1,90 @@
-- lblAusTitulo:
+- lblCfgTitulo:
     Control: Label@2.5.1
     Properties:
-      Text: ="Ausencias"
+      Text: ="Configuración"
       Size: =22
       FontWeight: =FontWeight.Bold
       Color: =colTexto
       Height: =44
-- lblAusAyuda:
+- lblCfgRol:
     Control: Label@2.5.1
     Properties:
       Text: |-
-        ="El ejecutivo deja de recibir casos " & varN & " días hábiles antes de salir y vuelve a recibir el primer día hábil después de su regreso. Sus pendientes los cubre otro del pool mientras está fuera."
+        =If(nfPuedeConfigurar, "Los cambios se guardan fila por fila con su botón Guardar.", "Vista de consulta: tu rol no edita la configuración.")
       Color: =colTexto2
       Size: =12
-      AutoHeight: =true
-- conAusForm:
+      Height: =26
+- conCfgTabs:
     Control: GroupContainer@1.5.0
     Variant: AutoLayout
     Properties:
-      Visible: =nfRol in ["Encargada", "Jefe"]
+      LayoutDirection: =LayoutDirection.Horizontal
+      LayoutGap: =8
+      LayoutWrap: =true
+      Height: =48
+      FillPortions: =0
+      LayoutMinHeight: =48
+      DropShadow: =DropShadow.None
+    Children:
+    - btnCfgPesos:
+        Control: Classic/Button@2.2.0
+        Properties:
+          Text: ="Pesos"
+          OnSelect: =Set(varCfgTab, "pesos")
+          Height: =40
+          Width: =160
+          Fill: =If(varCfgTab = "pesos", colPri, colSuperficie)
+          Color: =If(varCfgTab = "pesos", Color.White, colPri)
+          BorderColor: =colPri
+          BorderThickness: =1
+    - btnCfgAcciones:
+        Control: Classic/Button@2.2.0
+        Properties:
+          Text: ="Acciones"
+          OnSelect: =Set(varCfgTab, "acciones")
+          Height: =40
+          Width: =160
+          Fill: =If(varCfgTab = "acciones", colPri, colSuperficie)
+          Color: =If(varCfgTab = "acciones", Color.White, colPri)
+          BorderColor: =colPri
+          BorderThickness: =1
+    - btnCfgClientes:
+        Control: Classic/Button@2.2.0
+        Properties:
+          Text: ="Clientes importantes"
+          OnSelect: =Set(varCfgTab, "clientes")
+          Height: =40
+          Width: =160
+          Fill: =If(varCfgTab = "clientes", colPri, colSuperficie)
+          Color: =If(varCfgTab = "clientes", Color.White, colPri)
+          BorderColor: =colPri
+          BorderThickness: =1
+    - btnCfgTipos:
+        Control: Classic/Button@2.2.0
+        Properties:
+          Text: ="Tipos y plazos"
+          OnSelect: =Set(varCfgTab, "tipos")
+          Height: =40
+          Width: =160
+          Fill: =If(varCfgTab = "tipos", colPri, colSuperficie)
+          Color: =If(varCfgTab = "tipos", Color.White, colPri)
+          BorderColor: =colPri
+          BorderThickness: =1
+    - btnCfgParam:
+        Control: Classic/Button@2.2.0
+        Properties:
+          Text: ="Parámetros"
+          OnSelect: =Set(varCfgTab, "param")
+          Height: =40
+          Width: =160
+          Fill: =If(varCfgTab = "param", colPri, colSuperficie)
+          Color: =If(varCfgTab = "param", Color.White, colPri)
+          BorderColor: =colPri
+          BorderThickness: =1
+- conCfgPesos:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
       LayoutDirection: =LayoutDirection.Vertical
       LayoutGap: =8
       LayoutAlignItems: =LayoutAlignItems.Stretch
@@ -30,296 +96,697 @@
       BorderColor: =colBorde
       BorderThickness: =1
       DropShadow: =DropShadow.None
-      FillPortions: =0
-      Height: =250
-    Children:
-      - lblAusFormTitulo:
-          Control: Label@2.5.1
-          Properties:
-            Text: ="Registrar ausencia"
-            FontWeight: =FontWeight.Semibold
-            Color: =colTexto
-            Size: =14
-            Height: =28
-      - conAusCampos:
-          Control: GroupContainer@1.5.0
-          Variant: AutoLayout
-          Properties:
-            LayoutDirection: =LayoutDirection.Horizontal
-            LayoutWrap: =true
-            LayoutGap: =8
-            Height: =48
-            FillPortions: =0
-            LayoutMinHeight: =48
-            DropShadow: =DropShadow.None
-          Children:
-            - drpAusEjecutivo:
-                Control: Classic/DropDown@2.3.1
-                Properties:
-                  Items: =colEjecutivos
-                  AllowEmptySelection: =true
-                  Default: =""
-                  Width: =240
-                  Height: =40
-            - dpAusDesde:
-                Control: Classic/DatePicker@2.6.0
-                Properties:
-                  DefaultDate: =Blank()
-                  Format: =DateTimeFormat.ShortDate
-                  Width: =170
-                  Height: =40
-                  OnChange: |-
-                    =Set(
-                        varAusCorte,
-                        If(
-                            IsBlank(dpAusDesde.SelectedDate),
-                            Blank(),
-                            If(
-                                varN <= 0,
-                                dpAusDesde.SelectedDate,
-                                Index(
-                                    SortByColumns(
-                                        Filter(
-                                            AddColumns(Sequence(40, 1, 1), F, DateAdd(dpAusDesde.SelectedDate, -Value, TimeUnit.Days)),
-                                            Weekday(F, StartOfWeek.Monday) < 6 && !(F in colFeriados.Fecha)
-                                        ),
-                                        "F",
-                                        SortOrder.Descending
-                                    ),
-                                    varN
-                                ).F
-                            )
-                        )
-                    );
-                    Set(
-                        varAusRegreso,
-                        If(
-                            IsBlank(dpAusHasta.SelectedDate),
-                            Blank(),
-                            Index(
-                                SortByColumns(
-                                    Filter(
-                                        AddColumns(Sequence(40, 1, 1), F, DateAdd(dpAusHasta.SelectedDate, Value, TimeUnit.Days)),
-                                        Weekday(F, StartOfWeek.Monday) < 6 && !(F in colFeriados.Fecha)
-                                    ),
-                                    "F",
-                                    SortOrder.Ascending
-                                ),
-                                1 + varM
-                            ).F
-                        )
-                    )
-            - dpAusHasta:
-                Control: Classic/DatePicker@2.6.0
-                Properties:
-                  DefaultDate: =Blank()
-                  Format: =DateTimeFormat.ShortDate
-                  Width: =170
-                  Height: =40
-                  OnChange: |-
-                    =Set(
-                        varAusCorte,
-                        If(
-                            IsBlank(dpAusDesde.SelectedDate),
-                            Blank(),
-                            If(
-                                varN <= 0,
-                                dpAusDesde.SelectedDate,
-                                Index(
-                                    SortByColumns(
-                                        Filter(
-                                            AddColumns(Sequence(40, 1, 1), F, DateAdd(dpAusDesde.SelectedDate, -Value, TimeUnit.Days)),
-                                            Weekday(F, StartOfWeek.Monday) < 6 && !(F in colFeriados.Fecha)
-                                        ),
-                                        "F",
-                                        SortOrder.Descending
-                                    ),
-                                    varN
-                                ).F
-                            )
-                        )
-                    );
-                    Set(
-                        varAusRegreso,
-                        If(
-                            IsBlank(dpAusHasta.SelectedDate),
-                            Blank(),
-                            Index(
-                                SortByColumns(
-                                    Filter(
-                                        AddColumns(Sequence(40, 1, 1), F, DateAdd(dpAusHasta.SelectedDate, Value, TimeUnit.Days)),
-                                        Weekday(F, StartOfWeek.Monday) < 6 && !(F in colFeriados.Fecha)
-                                    ),
-                                    "F",
-                                    SortOrder.Ascending
-                                ),
-                                1 + varM
-                            ).F
-                        )
-                    )
-            - drpAusMotivo:
-                Control: Classic/DropDown@2.3.1
-                Properties:
-                  Items: =Choices(Pen_Ausencias.Motivo)
-                  Width: =200
-                  Height: =40
-      - lblAusMensaje:
-          Control: Label@2.5.1
-          Properties:
-            Text: |-
-              =If(
-                  IsBlank(varAusCorte) || IsBlank(varAusRegreso), "Elige el ejecutivo y las fechas.",
-                  dpAusHasta.SelectedDate < dpAusDesde.SelectedDate, "La fecha final es anterior a la inicial.",
-                  "Deja de recibir el " & Text(varAusCorte, "dddd dd/mm/yyyy", "es-PE") & " · vuelve a recibir el " & Text(varAusRegreso, "dddd dd/mm/yyyy", "es-PE")
-              )
-            Color: =colInfo
-            Size: =12
-            AutoHeight: =true
-      - lblAusBloqueo:
-          Control: Label@2.5.1
-          Properties:
-            Text: ="Esa ausencia se cruza con otra del mismo ejecutivo."
-            Visible: =!IsBlank(drpAusEjecutivo.Selected) && !IsBlank(varAusCorte) && !IsBlank(varAusRegreso) && CountRows(Filter(colAusencias, EjecutivoId = drpAusEjecutivo.Selected.ID && FechaCorte < varAusRegreso && FechaRegreso > varAusCorte)) > 0
-            Color: =colError
-            Size: =12
-            Height: =24
-      - btnAusRegistrar:
-          Control: Classic/Button@2.2.0
-          Properties:
-            Text: ="Registrar ausencia"
-            Fill: =colPri
-            Color: =Color.White
-            Height: =40
-            DisplayMode: |-
-              =If(
-                  nfRol in ["Encargada", "Jefe"] && !IsBlank(drpAusEjecutivo.Selected) && !IsBlank(varAusCorte) && !IsBlank(varAusRegreso)
-                  && dpAusHasta.SelectedDate >= dpAusDesde.SelectedDate
-                  && CountRows(Filter(colAusencias, EjecutivoId = drpAusEjecutivo.Selected.ID && FechaCorte < varAusRegreso && FechaRegreso > varAusCorte)) = 0,
-                  DisplayMode.Edit,
-                  DisplayMode.Disabled
-              )
-            OnSelect: |-
-              =If(
-                  IsError(
-                      Patch(
-                          Pen_Ausencias,
-                          Defaults(Pen_Ausencias),
-                          {
-                              Title: drpAusEjecutivo.Selected.Title & " " & Text(dpAusDesde.SelectedDate, "dd/mm/yyyy"),
-                              Ejecutivo: {Id: drpAusEjecutivo.Selected.ID, Value: drpAusEjecutivo.Selected.Title},
-                              Desde: dpAusDesde.SelectedDate,
-                              Hasta: dpAusHasta.SelectedDate,
-                              Motivo: drpAusMotivo.Selected,
-                              FechaCorte: varAusCorte,
-                              FechaRegreso: varAusRegreso
-                          }
-                      )
-                  ),
-                  Notify("No se pudo registrar la ausencia.", NotificationType.Error),
-                  Notify("Ausencia registrada.", NotificationType.Success);
-                  ClearCollect(colAusencias, AddColumns(Filter(Pen_Ausencias, Hasta >= DateAdd(Today(), -60, TimeUnit.Days)), EjecutivoId, Ejecutivo.Id));
-                  Reset(drpAusEjecutivo);
-                  Reset(dpAusDesde);
-                  Reset(dpAusHasta);
-                  Set(varAusCorte, Blank());
-                  Set(varAusRegreso, Blank())
-              )
-- lblAusListaTitulo:
-    Control: Label@2.5.1
-    Properties:
-      Text: ="Ausencias registradas (últimos 60 días y futuras)"
-      FontWeight: =FontWeight.Semibold
-      Color: =colTexto
-      Size: =14
-      Height: =30
-- galAusencias:
-    Control: Gallery@2.15.0
-    Variant: Vertical
-    Properties:
-      Items: =SortByColumns(colAusencias, "Desde", SortOrder.Descending)
-      TemplateSize: =56
-      TemplatePadding: =0
-      Fill: =colSuperficie
-      BorderColor: =colBorde
-      BorderThickness: =1
-      FillPortions: =0
-      Height: =Max(60, Min(CountRows(Self.AllItems), 6) * 56 + 2)
-    Children:
-      - lblAusFila:
-          Control: Label@2.5.1
-          Properties:
-            Text: |-
-              =ThisItem.Ejecutivo.Value & " · " & Text(ThisItem.Desde, "dd/mm") & " al " & Text(ThisItem.Hasta, "dd/mm/yyyy") & " · deja de recibir " & Text(ThisItem.FechaCorte, "dd/mm") & " · vuelve " & Text(ThisItem.FechaRegreso, "dd/mm")
-            Color: =colTexto
-            Size: =12
-            X: =16
-            Y: =6
-            Width: =Parent.TemplateWidth - 200
-            Height: =24
-      - lblAusEstado:
-          Control: Label@2.5.1
-          Properties:
-            Text: =If(Today() < ThisItem.FechaCorte, "Programada", Today() < ThisItem.FechaRegreso, "En curso", "Finalizada")
-            Color: =If(Today() < ThisItem.FechaCorte, colInfo, Today() < ThisItem.FechaRegreso, colAlerta, colTexto2)
-            Fill: =If(Today() < ThisItem.FechaCorte, colInfoSuave, Today() < ThisItem.FechaRegreso, colAlertaSuave, colNeutroSuave)
-            Align: =Align.Center
-            Size: =11
-            X: =16
-            Y: =30
-            Width: =110
-            Height: =20
-      - btnAusAnular:
-          Control: Classic/Button@2.2.0
-          Properties:
-            Text: ="Anular"
-            Visible: =nfRol in ["Encargada", "Jefe"] && Today() < ThisItem.FechaCorte
-            Fill: =colSuperficie
-            Color: =colPri
-            BorderColor: =colPri
-            BorderThickness: =1
-            X: =Parent.TemplateWidth - 140
-            Y: =10
-            Width: =120
-            Height: =34
-            OnSelect: |-
-              =Remove(Pen_Ausencias, LookUp(Pen_Ausencias, ID = ThisItem.ID));
-              Remove(colAusencias, ThisItem);
-              Notify("Ausencia anulada.", NotificationType.Success)
-      - recAusLinea:
-          Control: Rectangle@2.3.0
-          Properties:
-            Fill: =colBorde
-            X: =0
-            Y: =Parent.TemplateHeight - 1
-            Width: =Parent.TemplateWidth
-            Height: =1
-- lblBitTitulo:
-    Control: Label@2.5.1
-    Properties:
-      Text: ="Bitácora (lo que hicieron los flujos)"
-      FontWeight: =FontWeight.Semibold
-      Color: =colTexto
-      Size: =14
-      Height: =30
-- galBitacora:
-    Control: Gallery@2.15.0
-    Variant: Vertical
-    Properties:
-      Items: =FirstN(Sort(Pen_Bitacora, ID, SortOrder.Descending), 15)
-      TemplateSize: =30
-      TemplatePadding: =0
-      Fill: =colSuperficie
-      BorderColor: =colBorde
-      BorderThickness: =1
+      Visible: =varCfgTab = "pesos"
       FillPortions: =1
     Children:
-      - lblBitFila:
-          Control: Label@2.5.1
-          Properties:
-            Text: =ThisItem.Title & " · " & ThisItem.Detalle
-            Color: =colTexto2
-            Size: =11
-            X: =12
-            Y: =4
-            Width: =Parent.TemplateWidth - 24
-            Height: =22
+    - lblCfgPesosTit:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Pesos por pool"
+          FontWeight: =FontWeight.Semibold
+          Color: =colTexto
+          Size: =14
+          Height: =30
+    - lblCfgPesosAyuda:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Cambiar un peso afecta solo a los próximos asegurados. Para mover los que ya tienen, usa Redistribución en Carga y reparto. Rango de 0 a 1; con 0 esa persona deja de recibir casos nuevos en ese pool."
+          Color: =colTexto2
+          Size: =12
+          AutoHeight: =true
+    - lblCfgPesosCab:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Ejecutivo · pool                                         Peso pendientes     Peso terminados"
+          Color: =colTexto2
+          Size: =11
+          Height: =22
+    - galCfgPesos:
+        Control: Gallery@2.15.0
+        Properties:
+          Items: =Sort(colPesos, Pool.Value & Text(EjecutivoId), SortOrder.Ascending)
+          TemplateSize: =56
+          TemplatePadding: =0
+          FillPortions: =1
+        Children:
+        - lblCfgPesoNom:
+            Control: Label@2.5.1
+            Properties:
+              X: =16
+              Y: =8
+              Width: =300
+              Height: =40
+              Text: =LookUp(colEjecutivos, ID = ThisItem.EjecutivoId).Title & " · " & ThisItem.Pool.Value
+              Color: =colTexto
+              Size: =13
+        - txtCfgPesoP:
+            Control: Classic/TextInput@2.3.2
+            Properties:
+              X: =330
+              Y: =8
+              Width: =110
+              Height: =40
+              Default: =Text(ThisItem.PesoPendientes, "0.00")
+              DisplayMode: =If(nfPuedeConfigurar, DisplayMode.Edit, DisplayMode.View)
+        - txtCfgPesoT:
+            Control: Classic/TextInput@2.3.2
+            Properties:
+              X: =450
+              Y: =8
+              Width: =110
+              Height: =40
+              Default: =Text(ThisItem.PesoTerminados, "0.00")
+              DisplayMode: =If(nfPuedeConfigurar, DisplayMode.Edit, DisplayMode.View)
+        - btnCfgPesoGuardar:
+            Control: Classic/Button@2.2.0
+            Properties:
+              X: =570
+              Y: =8
+              Width: =120
+              Height: =40
+              Text: ="Guardar"
+              Fill: =colSuperficie
+              Color: =colPri
+              BorderColor: =colPri
+              BorderThickness: =1
+              Visible: =nfPuedeConfigurar
+              DisplayMode: =If(IsNumeric(txtCfgPesoP.Text) && IsNumeric(txtCfgPesoT.Text) && Value(txtCfgPesoP.Text) >= 0 && Value(txtCfgPesoP.Text) <= 1 && Value(txtCfgPesoT.Text) >= 0 && Value(txtCfgPesoT.Text) <= 1, DisplayMode.Edit, DisplayMode.Disabled)
+              OnSelect: |-
+                =If(
+                    IsError(
+                        Patch(
+                            Pen_PesosPool,
+                            LookUp(Pen_PesosPool, ID = ThisItem.ID),
+                            {PesoPendientes: Value(txtCfgPesoP.Text), PesoTerminados: Value(txtCfgPesoT.Text)}
+                        )
+                    ),
+                    Notify("No se pudo guardar el peso.", NotificationType.Error),
+                    Notify("Peso guardado.", NotificationType.Success);
+                    ClearCollect(colPesos, Filter(Pen_PesosPool, Activo = true))
+                )
+        - recCfgPesoLinea:
+            Control: Rectangle@2.3.0
+            Properties:
+              Fill: =colBorde
+              X: =0
+              Y: =Parent.TemplateHeight - 1
+              Width: =Parent.TemplateWidth
+              Height: =1
+- conCfgAcciones:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =8
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      PaddingTop: =12
+      PaddingBottom: =12
+      PaddingLeft: =16
+      PaddingRight: =16
+      Fill: =colSuperficie
+      BorderColor: =colBorde
+      BorderThickness: =1
+      DropShadow: =DropShadow.None
+      Visible: =varCfgTab = "acciones"
+      FillPortions: =1
+    Children:
+    - lblCfgAccTit:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Acciones del ejecutivo"
+          FontWeight: =FontWeight.Semibold
+          Color: =colTexto
+          Size: =14
+          Height: =30
+    - lblCfgAccAyuda:
+        Control: Label@2.5.1
+        Properties:
+          Text: |-
+            ="Las acciones no se borran: se ocultan con Activa = No, para que los ingresos antiguos conserven su acción. Los ejecutivos ven los cambios al volver a abrir la app."
+          Color: =colTexto2
+          Size: =12
+          AutoHeight: =true
+    - lblCfgAccCab:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Acción                                                                   Orden      Activa        Cierra pendiente"
+          Color: =colTexto2
+          Size: =11
+          Height: =22
+    - galCfgAcciones:
+        Control: Gallery@2.15.0
+        Properties:
+          Items: =Sort(Pen_CatRespuestas, Orden, SortOrder.Ascending)
+          TemplateSize: =56
+          TemplatePadding: =0
+          FillPortions: =1
+        Children:
+        - txtCfgAccTitulo:
+            Control: Classic/TextInput@2.3.2
+            Properties:
+              X: =16
+              Y: =8
+              Width: =360
+              Height: =40
+              Default: =ThisItem.Title
+              DisplayMode: =If(nfPuedeConfigurar, DisplayMode.Edit, DisplayMode.View)
+        - txtCfgAccOrden:
+            Control: Classic/TextInput@2.3.2
+            Properties:
+              X: =384
+              Y: =8
+              Width: =70
+              Height: =40
+              Default: =Text(ThisItem.Orden)
+              DisplayMode: =If(nfPuedeConfigurar, DisplayMode.Edit, DisplayMode.View)
+        - drpCfgAccActivo:
+            Control: Classic/DropDown@2.3.1
+            Properties:
+              X: =462
+              Y: =8
+              Width: =100
+              Height: =40
+              Items: =["Sí", "No"]
+              Default: =If(ThisItem.Activo, "Sí", "No")
+              DisplayMode: =If(nfPuedeConfigurar, DisplayMode.Edit, DisplayMode.View)
+        - drpCfgAccCierra:
+            Control: Classic/DropDown@2.3.1
+            Properties:
+              X: =570
+              Y: =8
+              Width: =100
+              Height: =40
+              Items: =["Sí", "No"]
+              Default: =If(ThisItem.CierraPendiente, "Sí", "No")
+              DisplayMode: =If(nfPuedeConfigurar, DisplayMode.Edit, DisplayMode.View)
+        - btnCfgAccGuardar:
+            Control: Classic/Button@2.2.0
+            Properties:
+              X: =678
+              Y: =8
+              Width: =120
+              Height: =40
+              Text: ="Guardar"
+              Fill: =colSuperficie
+              Color: =colPri
+              BorderColor: =colPri
+              BorderThickness: =1
+              Visible: =nfPuedeConfigurar
+              DisplayMode: =If(!IsBlank(Trim(txtCfgAccTitulo.Text)) && IsNumeric(txtCfgAccOrden.Text), DisplayMode.Edit, DisplayMode.Disabled)
+              OnSelect: |-
+                =If(
+                    IsError(
+                        Patch(
+                            Pen_CatRespuestas,
+                            LookUp(Pen_CatRespuestas, ID = ThisItem.ID),
+                            {
+                                Title: Trim(txtCfgAccTitulo.Text),
+                                Orden: Value(txtCfgAccOrden.Text),
+                                Activo: drpCfgAccActivo.Selected.Value = "Sí",
+                                CierraPendiente: drpCfgAccCierra.Selected.Value = "Sí"
+                            }
+                        )
+                    ),
+                    Notify("No se pudo guardar la acción.", NotificationType.Error),
+                    Notify("Acción guardada.", NotificationType.Success)
+                )
+        - recCfgAccLinea:
+            Control: Rectangle@2.3.0
+            Properties:
+              Fill: =colBorde
+              X: =0
+              Y: =Parent.TemplateHeight - 1
+              Width: =Parent.TemplateWidth
+              Height: =1
+    - conCfgAccNueva:
+        Control: GroupContainer@1.5.0
+        Variant: AutoLayout
+        Properties:
+          LayoutDirection: =LayoutDirection.Horizontal
+          LayoutGap: =8
+          LayoutWrap: =true
+          Height: =48
+          FillPortions: =0
+          LayoutMinHeight: =48
+          DropShadow: =DropShadow.None
+          Visible: =nfPuedeConfigurar
+        Children:
+        - txtCfgAccNuevaTitulo:
+            Control: Classic/TextInput@2.3.2
+            Properties:
+              HintText: ="Nueva acción (texto que verá el ejecutivo)"
+              Default: =""
+              Width: =360
+              Height: =40
+        - txtCfgAccNuevaCodigo:
+            Control: Classic/TextInput@2.3.2
+            Properties:
+              HintText: ="Código corto (sin espacios)"
+              Default: =""
+              Width: =200
+              Height: =40
+        - btnCfgAccNueva:
+            Control: Classic/Button@2.2.0
+            Properties:
+              Text: ="Agregar acción"
+              OnSelect: |-
+                =If(
+                    !IsBlank(LookUp(Pen_CatRespuestas, Codigo = Upper(Trim(txtCfgAccNuevaCodigo.Text)))),
+                    Notify("Ese código ya existe.", NotificationType.Warning),
+                    If(
+                        IsError(
+                            Patch(
+                                Pen_CatRespuestas,
+                                Defaults(Pen_CatRespuestas),
+                                {
+                                    Title: Trim(txtCfgAccNuevaTitulo.Text),
+                                    Codigo: Upper(Trim(txtCfgAccNuevaCodigo.Text)),
+                                    CierraPendiente: true,
+                                    Orden: Coalesce(Max(Pen_CatRespuestas, Orden), 0) + 1,
+                                    Activo: true
+                                }
+                            )
+                        ),
+                        Notify("No se pudo agregar.", NotificationType.Error),
+                        Notify("Acción agregada.", NotificationType.Success);
+                        Reset(txtCfgAccNuevaTitulo);
+                        Reset(txtCfgAccNuevaCodigo)
+                    )
+                )
+              Height: =40
+              Width: =170
+              Fill: =colPri
+              Color: =Color.White
+              DisplayMode: =If(IsBlank(Trim(txtCfgAccNuevaTitulo.Text)) || IsBlank(Trim(txtCfgAccNuevaCodigo.Text)), DisplayMode.Disabled, DisplayMode.Edit)
+- conCfgClientes:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =8
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      PaddingTop: =12
+      PaddingBottom: =12
+      PaddingLeft: =16
+      PaddingRight: =16
+      Fill: =colSuperficie
+      BorderColor: =colBorde
+      BorderThickness: =1
+      DropShadow: =DropShadow.None
+      Visible: =varCfgTab = "clientes"
+      FillPortions: =1
+    Children:
+    - lblCfgCliTit:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Clientes importantes"
+          FontWeight: =FontWeight.Semibold
+          Color: =colTexto
+          Size: =14
+          Height: =30
+    - lblCfgCliAyuda:
+        Control: Label@2.5.1
+        Properties:
+          Text: |-
+            ="Los asegurados nuevos de estos RUC van al pool Importantes. Si eliges un ejecutivo fijo, el caso va directo a esa persona. Los que ya están en el padrón no cambian solos. No se borran clientes: se desactivan."
+          Color: =colTexto2
+          Size: =12
+          AutoHeight: =true
+    - conCfgCliNuevo:
+        Control: GroupContainer@1.5.0
+        Variant: AutoLayout
+        Properties:
+          LayoutDirection: =LayoutDirection.Horizontal
+          LayoutGap: =8
+          LayoutWrap: =true
+          Height: =48
+          FillPortions: =0
+          LayoutMinHeight: =48
+          DropShadow: =DropShadow.None
+          Visible: =nfPuedeConfigurar
+        Children:
+        - txtCfgCliRuc:
+            Control: Classic/TextInput@2.3.2
+            Properties:
+              HintText: ="RUC (11 dígitos)"
+              Default: =""
+              Width: =170
+              Height: =40
+        - txtCfgCliRazon:
+            Control: Classic/TextInput@2.3.2
+            Properties:
+              HintText: ="Razón social"
+              Default: =""
+              Width: =300
+              Height: =40
+        - drpCfgCliEjecutivo:
+            Control: Classic/DropDown@2.3.1
+            Properties:
+              Items: =AddColumns(Filter(colPesos, Pool.Value = "Importantes"), NomEj, LookUp(colEjecutivos, ID = EjecutivoId).Title)
+              AllowEmptySelection: =true
+              Default: =""
+              Width: =200
+              Height: =40
+        - btnCfgCliAgregar:
+            Control: Classic/Button@2.2.0
+            Properties:
+              Text: ="Agregar cliente"
+              OnSelect: |-
+                =If(
+                    !IsMatch(Trim(txtCfgCliRuc.Text), "\d{11}"),
+                    Notify("El RUC debe tener 11 dígitos.", NotificationType.Warning),
+                    !IsBlank(LookUp(Pen_ClientesImportantes, Title = Trim(txtCfgCliRuc.Text))),
+                    Notify("Ese RUC ya está en la lista.", NotificationType.Warning),
+                    If(
+                        IsError(
+                            Patch(
+                                Pen_ClientesImportantes,
+                                Defaults(Pen_ClientesImportantes),
+                                {
+                                    Title: Trim(txtCfgCliRuc.Text),
+                                    RazonSocial: Upper(Trim(txtCfgCliRazon.Text)),
+                                    EjecutivoFijo: If(IsBlank(drpCfgCliEjecutivo.Selected), Blank(), {Id: drpCfgCliEjecutivo.Selected.EjecutivoId, Value: drpCfgCliEjecutivo.Selected.NomEj}),
+                                    Activo: true
+                                }
+                            )
+                        ),
+                        Notify("No se pudo agregar.", NotificationType.Error),
+                        Notify("Cliente agregado.", NotificationType.Success);
+                        Reset(txtCfgCliRuc);
+                        Reset(txtCfgCliRazon);
+                        Reset(drpCfgCliEjecutivo)
+                    )
+                )
+              Height: =40
+              Width: =170
+              Fill: =colPri
+              Color: =Color.White
+    - lblCfgCliCab:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="RUC · razón social                                                         Ejecutivo fijo                Activo"
+          Color: =colTexto2
+          Size: =11
+          Height: =22
+    - galCfgClientes:
+        Control: Gallery@2.15.0
+        Properties:
+          Items: =Sort(Pen_ClientesImportantes, Title, SortOrder.Ascending)
+          TemplateSize: =56
+          TemplatePadding: =0
+          FillPortions: =1
+        Children:
+        - lblCfgCliNom:
+            Control: Label@2.5.1
+            Properties:
+              X: =16
+              Y: =8
+              Width: =400
+              Height: =40
+              Text: =ThisItem.Title & " · " & ThisItem.RazonSocial
+              Color: =colTexto
+              Size: =12
+        - drpCfgCliFijo:
+            Control: Classic/DropDown@2.3.1
+            Properties:
+              X: =424
+              Y: =8
+              Width: =200
+              Height: =40
+              Items: =AddColumns(Filter(colPesos, Pool.Value = "Importantes"), NomEj, LookUp(colEjecutivos, ID = EjecutivoId).Title)
+              AllowEmptySelection: =true
+              Default: =ThisItem.EjecutivoFijo.Value
+              DisplayMode: =If(nfPuedeConfigurar, DisplayMode.Edit, DisplayMode.View)
+        - drpCfgCliActivo:
+            Control: Classic/DropDown@2.3.1
+            Properties:
+              X: =632
+              Y: =8
+              Width: =90
+              Height: =40
+              Items: =["Sí", "No"]
+              Default: =If(ThisItem.Activo, "Sí", "No")
+              DisplayMode: =If(nfPuedeConfigurar, DisplayMode.Edit, DisplayMode.View)
+        - btnCfgCliGuardar:
+            Control: Classic/Button@2.2.0
+            Properties:
+              X: =730
+              Y: =8
+              Width: =120
+              Height: =40
+              Text: ="Guardar"
+              Fill: =colSuperficie
+              Color: =colPri
+              BorderColor: =colPri
+              BorderThickness: =1
+              Visible: =nfPuedeConfigurar
+              OnSelect: |-
+                =If(
+                    IsError(
+                        Patch(
+                            Pen_ClientesImportantes,
+                            LookUp(Pen_ClientesImportantes, ID = ThisItem.ID),
+                            {
+                                EjecutivoFijo: If(IsBlank(drpCfgCliFijo.Selected), Blank(), {Id: drpCfgCliFijo.Selected.EjecutivoId, Value: drpCfgCliFijo.Selected.NomEj}),
+                                Activo: drpCfgCliActivo.Selected.Value = "Sí"
+                            }
+                        )
+                    ),
+                    Notify("No se pudo guardar el cliente.", NotificationType.Error),
+                    Notify("Cliente guardado.", NotificationType.Success)
+                )
+        - recCfgCliLinea:
+            Control: Rectangle@2.3.0
+            Properties:
+              Fill: =colBorde
+              X: =0
+              Y: =Parent.TemplateHeight - 1
+              Width: =Parent.TemplateWidth
+              Height: =1
+- conCfgTipos:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =8
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      PaddingTop: =12
+      PaddingBottom: =12
+      PaddingLeft: =16
+      PaddingRight: =16
+      Fill: =colSuperficie
+      BorderColor: =colBorde
+      BorderThickness: =1
+      DropShadow: =DropShadow.None
+      Visible: =varCfgTab = "tipos"
+      FillPortions: =1
+    Children:
+    - lblCfgTiposTit:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Tipos de documento y plazos"
+          FontWeight: =FontWeight.Semibold
+          Color: =colTexto
+          Size: =14
+          Height: =30
+    - lblCfgTiposAyuda:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Plazo en días calendario desde la fecha de recepción. Cambiar un plazo no recalcula los ingresos ya registrados. Solo el Jefe edita esta pestaña."
+          Color: =colTexto2
+          Size: =12
+          AutoHeight: =true
+    - lblCfgTiposCab:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Tipo de documento                                                                   Plazo (días calendario)     Activo"
+          Color: =colTexto2
+          Size: =11
+          Height: =22
+    - galCfgTipos:
+        Control: Gallery@2.15.0
+        Properties:
+          Items: =Sort(Pen_CatTiposIngreso, Prioridad, SortOrder.Ascending)
+          TemplateSize: =56
+          TemplatePadding: =0
+          FillPortions: =1
+        Children:
+        - lblCfgTipoNom:
+            Control: Label@2.5.1
+            Properties:
+              X: =16
+              Y: =8
+              Width: =440
+              Height: =40
+              Text: =ThisItem.Title
+              Color: =colTexto
+              Size: =12
+        - txtCfgTipoPlazo:
+            Control: Classic/TextInput@2.3.2
+            Properties:
+              X: =464
+              Y: =8
+              Width: =90
+              Height: =40
+              Default: =Text(ThisItem.PlazoDiasHabiles)
+              DisplayMode: =If(nfEsJefe, DisplayMode.Edit, DisplayMode.View)
+        - drpCfgTipoActivo:
+            Control: Classic/DropDown@2.3.1
+            Properties:
+              X: =562
+              Y: =8
+              Width: =90
+              Height: =40
+              Items: =["Sí", "No"]
+              Default: =If(ThisItem.Activo, "Sí", "No")
+              DisplayMode: =If(nfEsJefe, DisplayMode.Edit, DisplayMode.View)
+        - btnCfgTipoGuardar:
+            Control: Classic/Button@2.2.0
+            Properties:
+              X: =660
+              Y: =8
+              Width: =120
+              Height: =40
+              Text: ="Guardar"
+              Fill: =colSuperficie
+              Color: =colPri
+              BorderColor: =colPri
+              BorderThickness: =1
+              Visible: =nfEsJefe
+              DisplayMode: =If(IsNumeric(txtCfgTipoPlazo.Text) && Value(txtCfgTipoPlazo.Text) > 0, DisplayMode.Edit, DisplayMode.Disabled)
+              OnSelect: |-
+                =If(
+                    IsError(
+                        Patch(
+                            Pen_CatTiposIngreso,
+                            LookUp(Pen_CatTiposIngreso, ID = ThisItem.ID),
+                            {PlazoDiasHabiles: Value(txtCfgTipoPlazo.Text), Activo: drpCfgTipoActivo.Selected.Value = "Sí"}
+                        )
+                    ),
+                    Notify("No se pudo guardar el tipo.", NotificationType.Error),
+                    Notify("Tipo guardado.", NotificationType.Success)
+                )
+        - recCfgTipoLinea:
+            Control: Rectangle@2.3.0
+            Properties:
+              Fill: =colBorde
+              X: =0
+              Y: =Parent.TemplateHeight - 1
+              Width: =Parent.TemplateWidth
+              Height: =1
+- conCfgParam:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =8
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      PaddingTop: =12
+      PaddingBottom: =12
+      PaddingLeft: =16
+      PaddingRight: =16
+      Fill: =colSuperficie
+      BorderColor: =colBorde
+      BorderThickness: =1
+      DropShadow: =DropShadow.None
+      Visible: =varCfgTab = "param"
+      FillPortions: =1
+    Children:
+    - lblCfgParamTit:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Parámetros de ausencias"
+          FontWeight: =FontWeight.Semibold
+          Color: =colTexto
+          Size: =14
+          Height: =30
+    - lblCfgParamAyuda:
+        Control: Label@2.5.1
+        Properties:
+          Text: |-
+            ="N: cuántos días hábiles antes de salir deja de recibir casos. M: días hábiles extra antes de volver a recibir (0 = el primer día hábil después de regresar). Solo el Jefe edita."
+          Color: =colTexto2
+          Size: =12
+          AutoHeight: =true
+    - conCfgParamFila:
+        Control: GroupContainer@1.5.0
+        Variant: AutoLayout
+        Properties:
+          LayoutDirection: =LayoutDirection.Horizontal
+          LayoutGap: =8
+          LayoutWrap: =true
+          Height: =48
+          FillPortions: =0
+          LayoutMinHeight: =48
+          DropShadow: =DropShadow.None
+        Children:
+        - lblCfgN:
+            Control: Label@2.5.1
+            Properties:
+              Text: ="Días antes de la ausencia (N)"
+              Color: =colTexto
+              Size: =12
+              Width: =230
+              Height: =40
+        - txtCfgN:
+            Control: Classic/TextInput@2.3.2
+            Properties:
+              Default: =LookUp(Pen_Config, Title = "DiasHabilesAntesAusencia").Valor
+              Width: =80
+              Height: =40
+              DisplayMode: =If(nfEsJefe, DisplayMode.Edit, DisplayMode.View)
+        - lblCfgM:
+            Control: Label@2.5.1
+            Properties:
+              Text: ="Días extra al volver (M)"
+              Color: =colTexto
+              Size: =12
+              Width: =200
+              Height: =40
+        - txtCfgM:
+            Control: Classic/TextInput@2.3.2
+            Properties:
+              Default: =LookUp(Pen_Config, Title = "DiasReactivacion").Valor
+              Width: =80
+              Height: =40
+              DisplayMode: =If(nfEsJefe, DisplayMode.Edit, DisplayMode.View)
+        - btnCfgParamGuardar:
+            Control: Classic/Button@2.2.0
+            Properties:
+              Text: ="Guardar"
+              OnSelect: |-
+                =Patch(Pen_Config, LookUp(Pen_Config, Title = "DiasHabilesAntesAusencia"), {Valor: Text(Value(txtCfgN.Text))});
+                Patch(Pen_Config, LookUp(Pen_Config, Title = "DiasReactivacion"), {Valor: Text(Value(txtCfgM.Text))});
+                Notify("Parámetros guardados.", NotificationType.Success)
+              Height: =40
+              Width: =140
+              Fill: =colPri
+              Color: =Color.White
+              Visible: =nfEsJefe
+              DisplayMode: =If(IsNumeric(txtCfgN.Text) && IsNumeric(txtCfgM.Text) && Value(txtCfgN.Text) >= 0 && Value(txtCfgM.Text) >= 0, DisplayMode.Edit, DisplayMode.Disabled)
+    - lblCfgFerTit:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Feriados (los mantiene Mapfre en FERIADOS_CORPORATIVOS; solo lectura)"
+          FontWeight: =FontWeight.Semibold
+          Color: =colTexto
+          Size: =13
+          Height: =30
+    - galCfgFeriados:
+        Control: Gallery@2.15.0
+        Properties:
+          Items: =Sort(Filter(colFeriados, Fecha >= DateAdd(Today(), -30, TimeUnit.Days)), Fecha, SortOrder.Ascending)
+          TemplateSize: =28
+          TemplatePadding: =0
+          FillPortions: =1
+        Children:
+        - lblCfgFerFila:
+            Control: Label@2.5.1
+            Properties:
+              Text: =Text(ThisItem.Fecha, "dddd dd/mm/yyyy", "es-PE")
+              Color: =colTexto2
+              Size: =12
+              X: =12
+              Y: =2
+              Width: =Parent.TemplateWidth - 24
+              Height: =24
