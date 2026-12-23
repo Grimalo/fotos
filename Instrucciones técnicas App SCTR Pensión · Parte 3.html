@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parte 3 · App de asignación SCTR Pensión</title>
+<meta name="claude:search" content="Guía técnica paso a paso en español para construir pantallas de Power Apps y flujos de Power Automate de una app de asignación de casos de seguros. Tiene índice lateral, casillas Hecho por paso, bloques de código con botón Copiar y tablas. Estilo sobrio en rojo y gris. También llamada manual de instrucciones técnicas o checklist de construcción.">
+<style>
+:root{--bg:#F5F5F5;--surf:#fff;--ink:#333;--mut:#666;--line:#D9D9D9;--pri:#DA291C;--pri-d:#A81F15;--pri-s:#FBEAE8;--ok:#1E7B34;--ok-s:#E8F5EC;--amb:#8A5300;--amb-s:#FFF4E0;--err:#A3000F;--inf:#1F5F8B;--inf-s:#E8F1F8;--neu-s:#EFEFEF}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",Lato,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:20;background:var(--pri);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 16px;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;font-weight:700;flex:1;min-width:200px}
+.prog{display:flex;align-items:center;gap:8px;font-size:13px}
+.bar{width:140px;height:8px;background:rgba(255,255,255,.35);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;width:0;transition:width .2s}
+.layout{display:flex;align-items:flex-start;max-width:1200px;margin:0 auto}
+nav{width:250px;flex:none;position:sticky;top:52px;max-height:calc(100vh - 52px);overflow:auto;padding:14px 8px 20px 12px;font-size:13px}
+nav a{display:block;color:var(--ink);text-decoration:none;padding:5px 8px;border-left:3px solid transparent;border-radius:0 6px 6px 0}
+nav a.p{font-weight:700;margin-top:8px}
+nav a.s{padding-left:18px;color:var(--mut)}
+nav a:hover{background:var(--pri-s)}
+nav a.done{color:var(--ok)}
+nav a.done::after{content:" ✓"}
+main{flex:1;min-width:0;padding:16px 16px 80px}
+h1.part{font-size:22px;margin:34px 0 8px;padding:10px 14px;background:var(--surf);border-left:5px solid var(--pri);border-radius:8px}
+h2{font-size:18px;margin:26px 0 8px}
+h3{font-size:16px;margin:20px 0 6px}
+h2,h3{display:flex;align-items:flex-start;gap:8px}
+h2 .t,h3 .t{flex:1}
+.hecho{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--mut);border:1px solid var(--line);background:var(--surf);border-radius:14px;padding:2px 9px;cursor:pointer;white-space:nowrap;user-select:none;margin-top:2px}
+.hecho input{accent-color:var(--ok)}
+.hecho.on{color:var(--ok);background:var(--ok-s);border-color:var(--ok)}
+p,ul,ol{margin:8px 0}
+li{margin:3px 0}
+li.task{list-style:none;margin-left:-20px}
+li.task label{display:flex;gap:8px;cursor:pointer}
+li.task input{accent-color:var(--ok);margin-top:5px}
+li.task.on span{color:var(--mut);text-decoration:line-through}
+table{border-collapse:collapse;width:100%;background:var(--surf);font-size:13.5px}
+.tw{overflow-x:auto;margin:10px 0;border:1px solid var(--line);border-radius:8px;background:var(--surf)}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--neu-s);font-weight:700}
+tbody tr:nth-child(even){background:#fafafa}
+code{background:var(--neu-s);padding:1px 5px;border-radius:4px;font:12.5px Consolas,monospace;word-break:break-word}
+.cw{position:relative;margin:10px 0}
+pre{margin:0;background:#1f2430;color:#e8e8e8;padding:12px 14px;border-radius:8px;overflow:auto;font:12.5px/1.5 Consolas,"Courier New",monospace}
+pre code{background:none;color:inherit;padding:0;font:inherit;word-break:normal}
+.cp{position:absolute;top:6px;right:6px;background:var(--pri);color:#fff;border:0;border-radius:6px;font-size:12px;padding:4px 10px;cursor:pointer}
+.cp.ok{background:var(--ok)}
+blockquote{margin:10px 0;padding:8px 12px;background:var(--amb-s);border-left:4px solid var(--amb);border-radius:0 8px 8px 0;color:#4a3000}
+blockquote p{margin:4px 0}
+strong{font-weight:700}
+.top{position:fixed;right:14px;bottom:14px;background:var(--pri);color:#fff;border:0;border-radius:22px;padding:9px 14px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+details.navm{display:none}
+@media(max-width:860px){
+ nav{display:none}
+ details.navm{display:block;background:var(--surf);border-bottom:1px solid var(--line);padding:6px 14px;position:sticky;top:0;z-index:15}
+ details.navm summary{font-weight:700;cursor:pointer;padding:6px 0}
+ details.navm a{display:block;padding:6px 4px;color:var(--ink);text-decoration:none;font-size:14px}
+ details.navm a.s{padding-left:16px;color:var(--mut)}
+ header{position:static}
+ .bar{width:90px}
+}
+@media print{header,nav,.cp,.top,details.navm{display:none}}
+</style></head><body>
+<header><h1>Parte 3 · App de asignación SCTR Pensión</h1>
+<div class="prog"><span id="pt">0 de 0</span><div class="bar"><i id="pb"></i></div><button class="hecho" id="rs" title="Borra todas las marcas">Reiniciar</button></div></header>
+<details class="navm"><summary>Índice</summary><div id="navm"></div></details>
+<div class="layout"><nav id="nav"></nav>
+<main id="main">
+<h1 style="font-size:26px;margin:8px 0">App de asignación de casos SCTR Pensión</h1>
+<p style="color:var(--mut)">21/12/2026 · Mapfre Perú, Siniestros y Prestaciones. Marca <b>Hecho</b> en cada paso; tu avance se guarda en este navegador. Los bloques oscuros tienen botón <b>Copiar</b>. Fórmulas en notación española (<code>;</code> entre argumentos, <code>;;</code> para encadenar).</p>
+<h1>Parte 3. Ajustes, pantallas restantes y flujos</h1>
+<h2>Bloque 0. Decisiones cerradas el 21/12/2026 y correcciones al avance</h2>
+<table>
+<thead>
+<tr>
+<th>N.º</th>
+<th>Decisión</th>
+<th>Efecto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>N6</strong></td>
+<td>El plazo depende del tipo de documento: <strong>6 días calendario</strong> para documentos de liquidación y <strong>10 días calendario</strong> para documentos de calificación (los demás tipos, según <code>Pen_CatTiposIngreso</code>)</td>
+<td>Paso 1.1</td>
+</tr>
+<tr>
+<td><strong>N18</strong></td>
+<td>La fecha límite y el semáforo se cuentan en <strong>días calendario</strong> desde la <strong>fecha de recepción</strong>. La recepción sí sigue la regla de día hábil (corte 18:00, sábado, domingo y feriado pasan al siguiente día hábil), y eso ya lo hace <code>IngresoCorreoPDF</code></td>
+<td>Paso 1.1</td>
+</tr>
+<tr>
+<td><strong>N13</strong></td>
+<td>Las acciones del ejecutivo son las definitivas, pero <strong>configurables</strong> (se pueden agregar, editar y ocultar)</td>
+<td>Paso 7</td>
+</tr>
+<tr>
+<td><strong>P1</strong></td>
+<td>Un ejecutivo puede estar en <strong>los dos pools</strong> con un <strong>peso distinto en cada uno</strong> (Dayana: 0,15 en Importantes y 0,85 en General). El peso es dentro de cada pool</td>
+<td>Pasos 1.2 y 2</td>
+</tr>
+<tr>
+<td><strong>P2</strong></td>
+<td>Pool Importantes: <strong>Diana (1,00)</strong> y <strong>Dayana (0,15)</strong></td>
+<td>Paso 1.2</td>
+</tr>
+<tr>
+<td><strong>P3</strong></td>
+<td>Los contadores <code>ContP</code> y <code>ContT</code> son <strong>por ejecutivo y por pool</strong>, en la lista nueva <code>Pen_PesosPool</code></td>
+<td>Paso 1.2</td>
+</tr>
+<tr>
+<td><strong>P4</strong></td>
+<td>Ausencias: el ejecutivo deja de recibir <strong>2 días hábiles antes</strong> de <code>Desde</code> (<code>DiasHabilesAntesAusencia</code>) y vuelve a recibir el <strong>primer día hábil después de <code>Hasta</code></strong> (<code>DiasReactivacion</code> = 0)</td>
+<td>Pasos 6 y 10</td>
+</tr>
+<tr>
+<td><strong>P5</strong></td>
+<td>Los <strong>pesos</strong> los edita la <strong>Encargada</strong> (cuenta sctrpension) y el <strong>Jefe</strong>. Las <strong>acciones</strong> (N13), igual. El Director solo lee</td>
+<td>Paso 7</td>
+</tr>
+<tr>
+<td><strong>P6</strong></td>
+<td>La redistribución se hace <strong>con un flujo</strong> y solo la confirma el <strong>Jefe</strong></td>
+<td>Pasos 5 y 9</td>
+</tr>
+</tbody>
+</table>
+<h3>Correcciones a lo ya construido (hazlas antes de seguir)</h3>
+<ul>
+<li>[ ] <strong><code>txtBuscar.DelayOutput</code></strong> (en <code>scrIngresos</code>) = <code>true</code>.</li>
+<li>[ ] <strong><code>drpAccion</code></strong> (panel Atender): al abrir un ingreso, <code>IsBlank(drpAccion.Selected)</code> debe ser <code>true</code>. Si sale «APROBADO LIQUIDACIÓN» preseleccionado, revisa <code>Default</code> y <code>SelectedItems</code>. No se debe guardar una acción que el ejecutivo no eligió.</li>
+<li>[ ] <strong>«Crear prueba» y «Borrar prueba»:</strong> <code>Visible</code> = <code>false</code> antes de publicar.</li>
+<li>[ ] <strong>Desempate fijo del reparto</strong> y <strong>pesos por pool</strong>: se corrigen en el paso 2.</li>
+<li>[ ] <strong>Plazo en calendario:</strong> se corrige en el paso 1.1 (el 29/12 que veías era en hábiles; en calendario, un ingreso del 18/12 con plazo de 6 vence el 24/12).</li>
+<li>[ ] <strong>Accesibilidad</strong> (opcional): 29 etiquetas accesibles y 11 <code>TabIndex</code> marcados por el App Checker.</li>
+</ul>
+<hr />
+<h2>Paso 1. Ajustes en las listas</h2>
+<h3>1.1 Plazo en días calendario (N6 y N18)</h3>
+<ol>
+<li><strong><code>Pen_CatTiposIngreso</code>:</strong> revisa la columna <code>PlazoDiasHabiles</code> (el nombre interno se queda así; solo cambia lo que significa). Valores: <strong>6</strong> para los tipos de liquidación y <strong>10</strong> para los de calificación. Escribe en la descripción de la columna: «Días calendario desde la fecha de recepción».</li>
+<li><strong><code>Pen_Config</code>:</strong> cambia el <strong>Title</strong> de <code>DiasHabilesRespuestaCarta</code> por <code>DiasRespuestaCarta</code> (Valor <code>10</code>). Verifica que ninguna fórmula ni flujo use el nombre anterior (busca en la app con <strong>Ctrl+F</strong>).</li>
+<li><strong><code>drpTipoIngreso.OnChange</code></strong> (en <code>scrRegistrar</code>). Reemplaza <strong>todo</strong> por:</li>
+</ol>
+<pre><code>Set(
+    varFechaLimite;
+    With(
+        {base: varIngSel.FechaRecepcion; n: Coalesce(Self.Selected.PlazoDiasHabiles; 0)};
+        If(
+            IsBlank(Self.Selected) || IsBlank(base) || n &lt;= 0;
+            Blank();
+            DateAdd(base; n; TimeUnit.Days)
+        )
+    )
+)
+</code></pre>
+<ol start="4">
+<li><strong><code>lblPlazo.Text</code>:</strong> cambia «días hábiles» por «días calendario»:</li>
+</ol>
+<pre><code>If(IsBlank(drpTipoIngreso.Selected); &quot;&quot;; &quot;Plazo: &quot; &amp; drpTipoIngreso.Selected.PlazoDiasHabiles &amp; &quot; días calendario · vence el &quot; &amp; Text(varFechaLimite; &quot;dddd dd/mm/yyyy&quot;; &quot;es-PE&quot;))
+</code></pre>
+<ol start="5">
+<li><strong>Ingresos ya registrados:</strong> su <code>FechaLimite</code> quedó en hábiles. Recalcúlala una vez (paso 1.5).</li>
+</ol>
+<p><strong>Resultado esperado:</strong> recepción viernes 18/12 con plazo 6 → vence <strong>jueves 24/12/2026</strong>.</p>
+<h3>1.2 Lista nueva <code>Pen_PesosPool</code> (pesos y contadores por pool)</h3>
+<p>Crea la lista con la cuenta <strong>sctrpension</strong> (Mis listas → Lista en blanco). Nombres internos sin espacios ni tildes; verifícalos en la URL.</p>
+<table>
+<thead>
+<tr>
+<th>Columna</th>
+<th>Tipo</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Title</td>
+<td>Una línea</td>
+<td><code>EjecutivoId-Pool</code>, por ejemplo <code>19-Importantes</code>. <strong>IX</strong>, valores únicos = Sí</td>
+</tr>
+<tr>
+<td>Ejecutivo</td>
+<td>Búsqueda → <code>Pen_Ejecutivos</code> (columna Title)</td>
+<td></td>
+</tr>
+<tr>
+<td>EjecutivoId</td>
+<td>Número (0 decimales)</td>
+<td><strong>IX.</strong> ID del ejecutivo. La app lo usa para filtrar (porque <code>Ejecutivo.Id</code> no se delega)</td>
+</tr>
+<tr>
+<td>Pool</td>
+<td>Elección</td>
+<td><code>General</code>, <code>Importantes</code></td>
+</tr>
+<tr>
+<td>PesoPendientes</td>
+<td>Número (2 decimales)</td>
+<td></td>
+</tr>
+<tr>
+<td>PesoTerminados</td>
+<td>Número (2 decimales)</td>
+<td></td>
+</tr>
+<tr>
+<td>Activo</td>
+<td>Sí/No</td>
+<td>Predeterminado Sí</td>
+</tr>
+<tr>
+<td>ContP</td>
+<td>Número (0 decimales)</td>
+<td>Pendientes como titular en ese pool. La escribe <code>RecalcularCarga</code></td>
+</tr>
+<tr>
+<td>ContT</td>
+<td>Número (0 decimales)</td>
+<td>Terminados como titular en ese pool</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Filas iniciales.</strong> Usa el ID real de cada ejecutivo en <code>Pen_Ejecutivos</code> (columna ID; actívala en la vista). Pega los pesos tal como están en tu <code>Pen_Ejecutivos</code> hoy:</p>
+<table>
+<thead>
+<tr>
+<th>Ejecutivo</th>
+<th>Pool</th>
+<th>PesoPendientes</th>
+<th>PesoTerminados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Diana Espinoza</td>
+<td>Importantes</td>
+<td>1,00</td>
+<td>1,00</td>
+</tr>
+<tr>
+<td>Dayana Hernandez</td>
+<td>Importantes</td>
+<td><strong>0,15</strong></td>
+<td><strong>0,15</strong></td>
+</tr>
+<tr>
+<td>Dayana Hernandez</td>
+<td>General</td>
+<td><strong>0,85</strong></td>
+<td><strong>0,85</strong></td>
+</tr>
+<tr>
+<td>Karla Campos</td>
+<td>General</td>
+<td>0,85</td>
+<td>0,85</td>
+</tr>
+<tr>
+<td>Magdiel Palomino</td>
+<td>General</td>
+<td>0,65</td>
+<td>0,65</td>
+</tr>
+<tr>
+<td>Gabriel Melgarejo</td>
+<td>General</td>
+<td>0,65</td>
+<td>0,65</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><code>Pen_Ejecutivos.Grupo</code>, <code>PesoPendientes</code> y <code>PesoTerminados</code> quedan <strong>solo como referencia</strong> y la app deja de leerlos para repartir. Después de crear las filas, pon <code>ContP</code> y <code>ContT</code> en 0; <code>RecalcularCarga</code> los llenará.
+La fila «Prueba Pension» (Estado Baja) <strong>no</strong> va en <code>Pen_PesosPool</code>.</p>
+</blockquote>
+<h3>1.3 Columnas nuevas en <code>Pen_Ejecutivos</code> y <code>Pen_AsignacionAsegurados</code></h3>
+<p><strong><code>Pen_Ejecutivos</code></strong> (las escribe <code>RecalcularCarga</code>; la app solo las lee):</p>
+<table>
+<thead>
+<tr>
+<th>Columna</th>
+<th>Tipo</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ContActivo</td>
+<td>Número (0 decimales)</td>
+<td>Pendientes de los que es <strong>activo</strong> (cualquier pool)</td>
+</tr>
+<tr>
+<td>ContCubre</td>
+<td>Número (0 decimales)</td>
+<td>Asegurados que <strong>cubre</strong> (es activo y no titular)</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>Pen_AsignacionAsegurados</code>:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Columna</th>
+<th>Tipo</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IdTitular</td>
+<td>Número (0 decimales)</td>
+<td><strong>IX.</strong> ID del ejecutivo titular</td>
+</tr>
+<tr>
+<td>IdActivo</td>
+<td>Número (0 decimales)</td>
+<td><strong>IX.</strong> ID del ejecutivo activo</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Se llaman <code>IdTitular</code> e <code>IdActivo</code> (y no <code>TitularId</code>) para que no choquen con el campo interno que SharePoint crea para las columnas de búsqueda <code>Titular</code> y <code>Activo</code>.
+Sirven para filtrar con delegación en el Padrón y en los flujos. La app (paso 2.3), <code>AplicarRedistribucion</code> y <code>ProcesarAusencias</code> los escriben cada vez que cambian el titular o el activo.
+<strong>Si ya cargaste el padrón de unas 11 000 filas:</strong> avísame y te doy un flujo de una sola vez que llena <code>IdTitular</code> e <code>IdActivo</code> desde las columnas de búsqueda. Si solo tienes asegurados de prueba, llénalos a mano.</p>
+</blockquote>
+<h3>1.4 Lista <code>Pen_Bitacora</code> (opcional, para la pantalla Ausencias)</h3>
+<table>
+<thead>
+<tr>
+<th>Columna</th>
+<th>Tipo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Title</td>
+<td>Una línea (fecha y evento)</td>
+</tr>
+<tr>
+<td>Detalle</td>
+<td>Varias líneas, texto sin formato</td>
+</tr>
+<tr>
+<td>Flujo</td>
+<td>Una línea</td>
+</tr>
+</tbody>
+</table>
+<h3>1.5 Recalcular <code>FechaLimite</code> de los ingresos ya registrados (una vez)</h3>
+<p>En Power Apps, agrega un botón temporal <code>btnRecalcFechas</code> (<code>Visible</code> = <code>nfRol = "Jefe"</code>) en <code>scrIngresos</code>:</p>
+<pre><code>ForAll(
+    Filter(Pen_Ingresos; Estado.Value = &quot;Registrado&quot; &amp;&amp; !IsBlank(PlazoMaximo));
+    Patch(Pen_Ingresos; ThisRecord; {FechaLimite: DateAdd(FechaRecepcion; PlazoMaximo; TimeUnit.Days)})
+);;
+Notify(&quot;Fechas límite recalculadas.&quot;; NotificationType.Success)
+</code></pre>
+<p>Púlsalo una vez y <strong>bórralo</strong>.</p>
+<h3>1.6 Permisos</h3>
+<table>
+<thead>
+<tr>
+<th>Lista</th>
+<th>Jefe</th>
+<th>Encargada</th>
+<th>Ejecutivos</th>
+<th>Director</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Pen_PesosPool</code></td>
+<td>Editar</td>
+<td><strong>Editar</strong> (pesos)</td>
+<td>Leer</td>
+<td>Leer</td>
+</tr>
+<tr>
+<td><code>Pen_CatRespuestas</code></td>
+<td>Editar</td>
+<td><strong>Editar</strong></td>
+<td>Leer</td>
+<td>Leer</td>
+</tr>
+<tr>
+<td><code>Pen_Bitacora</code></td>
+<td>Leer</td>
+<td>Leer</td>
+<td>Leer</td>
+<td>Leer (la escriben los flujos)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Resultado esperado:</strong> <code>Pen_PesosPool</code> tiene 6 filas; <code>Pen_Ejecutivos</code> y <code>Pen_AsignacionAsegurados</code> tienen las columnas nuevas; todo indexado donde dice <strong>IX</strong>.</p>
+<hr />
+<h2>Paso 2. Reparto por pool en «Por registrar»</h2>
+<p>Ahora el déficit se calcula con los pesos de <strong><code>Pen_PesosPool</code></strong>. Recuerda: Dayana compite en Importantes con 0,15 (contra Diana 1,00) y en General con 0,85.</p>
+<h3>2.1 Cargar los pesos</h3>
+<p>En <strong><code>scrRegistrar.OnVisible</code></strong>, agrega al final (después de <code>colAusentesHoy</code>):</p>
+<pre><code>;;
+ClearCollect(colPesos; Filter(Pen_PesosPool; Activo = true))
+</code></pre>
+<p>En <strong><code>App.OnStart</code></strong> no hace falta.</p>
+<h3>2.2 <code>btnCalcReparto.OnSelect</code> (reemplaza todo)</h3>
+<pre><code>With(
+    {pool: If(IsBlank(varCliImp); &quot;General&quot;; &quot;Importantes&quot;)};
+    With(
+        {
+            c: Filter(
+                colPesos;
+                Pool.Value = pool
+                &amp;&amp; EjecutivoId in Filter(colEjecutivos; RecibeCasos).ID
+                &amp;&amp; !(EjecutivoId in colAusentesHoy.EjecutivoId)
+            )
+        };
+        With(
+            {
+                sumWP: Sum(c; PesoPendientes);
+                sumWT: Sum(c; PesoTerminados);
+                totP: Sum(c; Coalesce(ContP; 0));
+                totT: Sum(c; Coalesce(ContT; 0))
+            };
+            ClearCollect(
+                colDeficit;
+                SortByColumns(
+                    AddColumns(
+                        c;
+                        &quot;Nombre&quot;; LookUp(colEjecutivos; ID = EjecutivoId).Title;
+                        &quot;DefP&quot;; If(sumWP &gt; 0; PesoPendientes / sumWP; 0) * (totP + 1) - Coalesce(ContP; 0);
+                        &quot;DefT&quot;; If(sumWT &gt; 0; PesoTerminados / sumWT; 0) * totT - Coalesce(ContT; 0);
+                        &quot;Carga&quot;; Coalesce(ContP; 0) + Coalesce(ContT; 0)
+                    );
+                    &quot;DefP&quot;; SortOrder.Descending;
+                    &quot;DefT&quot;; SortOrder.Descending;
+                    &quot;Carga&quot;; SortOrder.Ascending;
+                    &quot;EjecutivoId&quot;; SortOrder.Ascending
+                )
+            );;
+            Set(varPool; pool)
+        )
+    )
+);;
+Set(
+    varFijo;
+    LookUp(
+        colEjecutivos;
+        !IsBlank(varCliImp) &amp;&amp; ID = varCliImp.EjecutivoFijo.Id &amp;&amp; RecibeCasos &amp;&amp; !(ID in colAusentesHoy.EjecutivoId)
+    )
+);;
+Set(varAsignado; Coalesce(varFijo; LookUp(colEjecutivos; ID = First(colDeficit).EjecutivoId)))
+</code></pre>
+<ul>
+<li>El último criterio (<code>EjecutivoId</code> ascendente) hace el desempate <strong>fijo</strong>: si Dayana y Karla empatan, siempre gana el de menor ID.</li>
+<li>Un ejecutivo con ejecutivo fijo en el RUC solo cuenta si está activo en ese pool; si no, se reparte por déficit.</li>
+</ul>
+<h3>2.3 Texto de la tabla de déficit y <code>btnRegistrar</code></h3>
+<p><strong><code>lblDefFila.Text</code></strong> (dentro de <code>galDeficit</code>):</p>
+<pre><code>ThisItem.Nombre &amp; &quot; · pendientes &quot; &amp; Coalesce(ThisItem.ContP; 0) &amp; &quot; · déficit &quot; &amp; Text(Round(ThisItem.DefP; 2)) &amp; &quot; · terminados &quot; &amp; Coalesce(ThisItem.ContT; 0)
+</code></pre>
+<p>En <strong><code>btnRegistrar.OnSelect</code></strong> haz <strong>tres</strong> cambios:</p>
+<p><strong>a)</strong> En el <code>Patch</code> del asegurado nuevo (<code>Defaults(Pen_AsignacionAsegurados)</code>) agrega, junto a <code>Titular</code> y <code>Activo</code>:</p>
+<pre><code>IdTitular: port.ID;
+IdActivo: port.ID;
+</code></pre>
+<p><strong>b)</strong> Donde hoy suma la carga (<code>Patch(Pen_Ejecutivos; e; {ContP: ...})</code>), reemplaza ese bloque por:</p>
+<pre><code>With(
+    {fila: LookUp(Pen_PesosPool; EjecutivoId = port.ID &amp;&amp; Pool.Value = varPool)};
+    If(
+        IsBlank(fila) || IsError(Patch(Pen_PesosPool; fila; {ContP: Coalesce(fila.ContP; 0) + 1}));
+        Set(varErrCarga; true)
+    )
+)
+</code></pre>
+<p><strong>c)</strong> Después del <code>Notify</code>, la recarga de <code>colEjecutivos</code> se mantiene y agrega <code>ClearCollect(colPesos; Filter(Pen_PesosPool; Activo = true))</code>.</p>
+<blockquote>
+<p>Si el ejecutivo es el fijo del RUC, <code>varPool</code> = <code>Importantes</code> y su fila de Importantes debe existir en <code>Pen_PesosPool</code>. Si no existe, la app avisa para corregir <code>ContP</code>.</p>
+</blockquote>
+<p><strong>Resultado esperado:</strong> registra un asegurado nuevo de un RUC <strong>normal</strong> y de un RUC <strong>importante</strong>. La tabla de déficit muestra solo a los del pool, el asignado es el primero de la tabla y su <code>ContP</code> del pool sube en 1.</p>
+<hr />
+<h2>Paso 3. Pantalla Padrón (<code>scrPadron</code>)</h2>
+<p>Quién la ve: Encargada, Jefe y Director. <strong>El Ejecutivo no la ve</strong> (V5). Es solo consulta.</p>
+<h3>3.1 Crear la pantalla</h3>
+<ol>
+<li>Nueva pantalla en blanco → <code>scrPadron</code>. <code>Fill</code> = <code>colFondo</code>.</li>
+<li>Copia <code>conPantalla</code> desde <code>scrRegistrar</code> y pégalo. Dentro de <code>conVista</code> borra todo lo que traía.</li>
+<li>Aplica el <code>galMenu.OnSelect</code> del paso 8.3 (menú completo).</li>
+</ol>
+<p><strong><code>scrPadron.OnVisible</code>:</strong></p>
+<pre><code>Set(varVista; &quot;padron&quot;);;
+ClearCollect(colEjecutivos; Filter(Pen_Ejecutivos; Estado.Value = &quot;Activo&quot;))
+</code></pre>
+<h3>3.2 Estructura dentro de <code>conVista</code></h3>
+<pre><code>conVista
+├─ lblPadTitulo        &quot;Padrón de asegurados&quot;
+├─ lblPadAyuda
+├─ conPadFiltros (horizontal, ajusta a varias líneas)
+│    ├─ txtPadBuscar
+│    ├─ drpPadEjecutivo
+│    ├─ drpPadEstado
+│    └─ drpPadPool
+├─ lblPadConteo
+└─ galPadron
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Propiedad</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lblPadTitulo</code></td>
+<td>Text / Size / FontWeight</td>
+<td><code>"Padrón de asegurados"</code> / <code>22</code> / <code>FontWeight.Bold</code></td>
+</tr>
+<tr>
+<td><code>lblPadAyuda</code></td>
+<td>Text</td>
+<td><code>"Escribe al menos 3 caracteres del DNI, del apellido paterno o del N.º de siniestro, o elige un ejecutivo o un estado."</code></td>
+</tr>
+<tr>
+<td><code>txtPadBuscar</code></td>
+<td>HintText</td>
+<td><code>"DNI, apellido o N.º de siniestro"</code></td>
+</tr>
+<tr>
+<td></td>
+<td><strong>DelayOutput</strong></td>
+<td><strong><code>true</code></strong></td>
+</tr>
+<tr>
+<td><code>drpPadEjecutivo</code></td>
+<td>Items</td>
+<td><code>colEjecutivos</code> (con <code>Items.Value</code> = <code>Title</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td>AllowEmptySelection / Default</td>
+<td><code>true</code> / <code>""</code></td>
+</tr>
+<tr>
+<td><code>drpPadEstado</code></td>
+<td>Items</td>
+<td><code>["Todos"; "Pendiente"; "Terminado"]</code></td>
+</tr>
+<tr>
+<td><code>drpPadPool</code></td>
+<td>Items</td>
+<td><code>["Todos"; "General"; "Importantes"]</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>galPadron.Items</code>:</strong></p>
+<pre><code>If(
+    Len(Trim(txtPadBuscar.Text)) &lt; 3 &amp;&amp; IsBlank(drpPadEjecutivo.Selected) &amp;&amp; drpPadEstado.Selected.Value = &quot;Todos&quot;;
+    Blank();
+    SortByColumns(
+        Filter(
+            Pen_AsignacionAsegurados;
+            (Len(Trim(txtPadBuscar.Text)) &lt; 3
+                || StartsWith(Title; Trim(txtPadBuscar.Text))
+                || StartsWith(ApellidoPaterno; Upper(Trim(txtPadBuscar.Text)))
+                || StartsWith(NroSiniestroRef; Trim(txtPadBuscar.Text)));
+            (IsBlank(drpPadEjecutivo.Selected)
+                || IdTitular = drpPadEjecutivo.Selected.ID
+                || IdActivo = drpPadEjecutivo.Selected.ID);
+            (drpPadEstado.Selected.Value = &quot;Todos&quot; || EstadoCarga.Value = drpPadEstado.Selected.Value);
+            (drpPadPool.Selected.Value = &quot;Todos&quot; || Importante = (drpPadPool.Selected.Value = &quot;Importantes&quot;))
+        );
+        &quot;Title&quot;; SortOrder.Ascending
+    )
+)
+</code></pre>
+<blockquote>
+<p>Con ~11 000 filas <strong>no se carga todo</strong>: sin texto ni filtro la lista queda vacía a propósito. Se muestran hasta 500 filas (límite de datos de la app).
+Si el App Checker marca un triángulo amarillo de delegación en algún <code>||</code>, avísame con la captura. La solución es separar cada filtro en un <code>If</code>.
+<strong>[A VERIFICAR]</strong> que <code>ApellidoPaterno</code> esté guardado en mayúsculas (por eso el <code>Upper</code>).</p>
+</blockquote>
+<p><strong><code>lblPadConteo.Text</code>:</strong></p>
+<pre><code>If(IsBlank(galPadron.AllItems); &quot;Sin resultados o sin búsqueda.&quot;; CountRows(galPadron.AllItems) &amp; If(CountRows(galPadron.AllItems) &gt;= 500; &quot; o más (afina la búsqueda)&quot;; &quot; asegurados&quot;))
+</code></pre>
+<h3>3.3 Fila de la galería (<code>galPadron</code>, <code>TemplateSize</code> ≈ 72)</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Text</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lblPadDoc</code></td>
+<td><code>ThisItem.Title &amp; " · " &amp; ThisItem.ApellidoPaterno &amp; " " &amp; ThisItem.ApellidoMaterno &amp; ", " &amp; ThisItem.Nombres</code></td>
+</tr>
+<tr>
+<td><code>lblPadSin</code></td>
+<td><code>"Siniestro " &amp; Coalesce(ThisItem.NroSiniestroRef; "—") &amp; " · " &amp; ThisItem.EstadoCarga.Value &amp; " · " &amp; If(ThisItem.Importante; "Importante"; "General")</code></td>
+</tr>
+<tr>
+<td><code>lblPadEj</code></td>
+<td><code>"Titular: " &amp; ThisItem.Titular.Value &amp; If(ThisItem.IdActivo &lt;&gt; ThisItem.IdTitular; " · Activo: " &amp; ThisItem.Activo.Value &amp; " (cubre)"; "")</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Si la columna <code>Titular</code> o <code>Activo</code> muestra el registro y no el nombre, usa <code>ThisItem.Titular.Value</code> o <code>ThisItem.Titular.Title</code> según lo que te sugiera el menú de Power Apps.</p>
+</blockquote>
+<p><strong>Resultado esperado:</strong> escribir <code>407</code> muestra los DNI que empiezan así; elegir a Dayana muestra lo suyo; un asegurado cubierto muestra «(cubre)».</p>
+<hr />
+<h2>Paso 4. Pantalla Carga y reparto (<code>scrCarga</code>): barras y objetivo</h2>
+<p>Quién la ve: <strong>todos</strong>. El Ejecutivo solo la lee. El bloque de redistribución (paso 5) solo lo ve el Jefe.</p>
+<h3>4.1 Crear la pantalla</h3>
+<p>Nueva pantalla <code>scrCarga</code>, <code>Fill</code> = <code>colFondo</code>, copia <code>conPantalla</code>, borra el contenido de <code>conVista</code> y aplica el menú del paso 8.3.</p>
+<p><strong><code>scrCarga.OnVisible</code>:</strong></p>
+<pre><code>Set(varVista; &quot;carga&quot;);;
+Set(varPoolVer; Coalesce(varPoolVer; &quot;General&quot;));;
+ClearCollect(colEjecutivos; Filter(Pen_Ejecutivos; Estado.Value = &quot;Activo&quot;));;
+ClearCollect(colPesos; Filter(Pen_PesosPool; Activo = true))
+</code></pre>
+<h3>4.2 Estructura</h3>
+<pre><code>conVista
+├─ lblCarTitulo         &quot;Carga de trabajo&quot;
+├─ lblCarAyuda
+├─ conPools (horizontal)
+│    ├─ btnPoolGeneral
+│    └─ btnPoolImportantes
+├─ galCarga
+└─ conRedistribucion    (paso 5; Visible solo para el Jefe)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Propiedad</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lblCarAyuda</code></td>
+<td>Text</td>
+<td><code>"La marca oscura es la participación objetivo según el peso; la barra es lo que tiene hoy. Pendientes y terminados se equilibran por separado."</code></td>
+</tr>
+<tr>
+<td><code>btnPoolGeneral</code></td>
+<td>Text / OnSelect</td>
+<td><code>"Pool General"</code> / <code>Set(varPoolVer; "General")</code></td>
+</tr>
+<tr>
+<td><code>btnPoolImportantes</code></td>
+<td>Text / OnSelect</td>
+<td><code>"Pool Importantes"</code> / <code>Set(varPoolVer; "Importantes")</code></td>
+</tr>
+<tr>
+<td>ambos</td>
+<td>Fill</td>
+<td><code>If(varPoolVer = "General"; colPri; colSuperficie)</code> (para General; el otro con la condición invertida)</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>galCarga.Items</code>:</strong></p>
+<pre><code>With(
+    {c: Filter(colPesos; Pool.Value = varPoolVer &amp;&amp; EjecutivoId in colEjecutivos.ID)};
+    With(
+        {
+            sP: Sum(c; PesoPendientes);
+            sT: Sum(c; PesoTerminados);
+            tP: Sum(c; Coalesce(ContP; 0));
+            tT: Sum(c; Coalesce(ContT; 0))
+        };
+        AddColumns(
+            c;
+            &quot;Nombre&quot;; LookUp(colEjecutivos; ID = EjecutivoId).Title;
+            &quot;ObjP&quot;; If(sP &gt; 0; PesoPendientes / sP; 0);
+            &quot;RealP&quot;; If(tP &gt; 0; Coalesce(ContP; 0) / tP; 0);
+            &quot;ObjT&quot;; If(sT &gt; 0; PesoTerminados / sT; 0);
+            &quot;RealT&quot;; If(tT &gt; 0; Coalesce(ContT; 0) / tT; 0);
+            &quot;Ausente&quot;; EjecutivoId in colAusentesHoy.EjecutivoId
+        )
+    )
+)
+</code></pre>
+<blockquote>
+<p>Esta pantalla necesita <code>colAusentesHoy</code>. Agrega al <code>OnVisible</code> de <code>scrCarga</code> el mismo <code>ClearCollect(colAusentesHoy; ...)</code> que tiene <code>scrRegistrar.OnVisible</code>.</p>
+</blockquote>
+<p><strong>Fila (<code>TemplateSize</code> ≈ 96):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Propiedad</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lblCarNombre</code></td>
+<td>Text</td>
+<td><code>ThisItem.Nombre &amp; If(ThisItem.Ausente; " · Ausente"; "") &amp; " · objetivo " &amp; Text(ThisItem.ObjP; "0.0%")</code></td>
+</tr>
+<tr>
+<td><code>recCarFondoP</code></td>
+<td>Width / Fill</td>
+<td><code>Parent.TemplateWidth - 40</code> / <code>colNeutroSuave</code></td>
+</tr>
+<tr>
+<td><code>recCarBarraP</code></td>
+<td>Width / Fill</td>
+<td><code>(Parent.TemplateWidth - 40) * ThisItem.RealP</code> / <code>colPri</code></td>
+</tr>
+<tr>
+<td><code>recCarMarcaP</code></td>
+<td>X / Width / Fill</td>
+<td><code>(Parent.TemplateWidth - 40) * ThisItem.ObjP</code> / <code>3</code> / <code>colTexto</code></td>
+</tr>
+<tr>
+<td><code>lblCarP</code></td>
+<td>Text</td>
+<td><code>"Pendientes " &amp; Coalesce(ThisItem.ContP; 0) &amp; " (" &amp; Text(ThisItem.RealP; "0.0%") &amp; ")"</code></td>
+</tr>
+<tr>
+<td><code>recCarFondoT</code>, <code>recCarBarraT</code>, <code>recCarMarcaT</code></td>
+<td>igual que las de P</td>
+<td>usando <code>RealT</code> y <code>ObjT</code></td>
+</tr>
+<tr>
+<td><code>lblCarT</code></td>
+<td>Text</td>
+<td><code>"Terminados " &amp; Coalesce(ThisItem.ContT; 0) &amp; " (" &amp; Text(ThisItem.RealT; "0.0%") &amp; ")"</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Resultado esperado:</strong> en el pool Importantes salen Diana (objetivo 86,96 %) y Dayana (13,04 %). En General salen Karla, Dayana, Magdiel y Gabriel con sus pesos normalizados.</p>
+<hr />
+<h2>Paso 5. Redistribución (solo Jefe): vista previa y confirmación</h2>
+<p>Dentro de <code>conRedistribucion</code> (<code>Visible</code> = <code>nfRol = "Jefe"</code>). <strong>La vista previa se calcula en la app con los contadores</strong> (sin leer miles de filas) y <strong>el flujo aplica exactamente ese plan</strong> (paso 9).</p>
+<h3>5.1 Controles</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Propiedad</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lblRedTitulo</code></td>
+<td>Text</td>
+<td><code>"Redistribución"</code></td>
+</tr>
+<tr>
+<td><code>drpRedAccion</code></td>
+<td>Items</td>
+<td><code>["Rebalancear el pool"; "Dar de baja a un ejecutivo"]</code></td>
+</tr>
+<tr>
+<td><code>drpRedEjecutivo</code></td>
+<td>Items</td>
+<td><code>Filter(colPesos; Pool.Value = varPoolVer)</code> con <code>Items.Value</code> = <code>Ejecutivo.Value</code></td>
+</tr>
+<tr>
+<td></td>
+<td>Visible</td>
+<td><code>drpRedAccion.Selected.Value = "Dar de baja a un ejecutivo"</code></td>
+</tr>
+<tr>
+<td><code>btnRedCalcular</code></td>
+<td>Text</td>
+<td><code>"Calcular vista previa"</code></td>
+</tr>
+<tr>
+<td><code>btnRedConfirmar</code></td>
+<td>Text</td>
+<td><code>"Confirmar redistribución"</code></td>
+</tr>
+<tr>
+<td></td>
+<td>DisplayMode</td>
+<td><code>If(nfRol = "Jefe" &amp;&amp; !IsBlank(varPlanListo) &amp;&amp; varPlanListo &amp;&amp; !varRedEjecutando; DisplayMode.Edit; DisplayMode.Disabled)</code></td>
+</tr>
+<tr>
+<td><code>btnRedDescartar</code></td>
+<td>OnSelect</td>
+<td><code>Set(varPlanListo; false);; Clear(colSalen); Clear(colEntran)</code></td>
+</tr>
+<tr>
+<td><code>galPlan</code></td>
+<td>Items</td>
+<td>ver 5.3</td>
+</tr>
+<tr>
+<td><code>lblRedResumen</code></td>
+<td>Text</td>
+<td>ver 5.3</td>
+</tr>
+</tbody>
+</table>
+<h3>5.2 <code>btnRedCalcular.OnSelect</code></h3>
+<pre><code>Set(varRedModo; If(drpRedAccion.Selected.Value = &quot;Dar de baja a un ejecutivo&quot;; &quot;baja&quot;; &quot;rebalanceo&quot;));;
+Set(varRedBajaId; If(varRedModo = &quot;baja&quot;; drpRedEjecutivo.Selected.EjecutivoId; 0));;
+Set(varPlanListo; false);;
+
+// 1. Candidatos del pool: reciben casos, o es el ejecutivo que sale
+ClearCollect(
+    colCand;
+    Filter(
+        colPesos;
+        Pool.Value = varPoolVer
+        &amp;&amp; (EjecutivoId = varRedBajaId || LookUp(colEjecutivos; ID = EjecutivoId).RecibeCasos = true)
+    )
+);;
+
+// 2. Una fila por candidato y estado (peso y cantidad actual)
+ClearCollect(
+    colBase;
+    AddColumns(colCand; &quot;Estado&quot;; &quot;Pendiente&quot;; &quot;W&quot;; PesoPendientes; &quot;Have&quot;; Coalesce(ContP; 0); &quot;EsBaja&quot;; EjecutivoId = varRedBajaId)
+);;
+Collect(
+    colBase;
+    AddColumns(colCand; &quot;Estado&quot;; &quot;Terminado&quot;; &quot;W&quot;; PesoTerminados; &quot;Have&quot;; Coalesce(ContT; 0); &quot;EsBaja&quot;; EjecutivoId = varRedBajaId)
+);;
+
+// 3. Cuántos salen de cada uno
+ClearCollect(
+    colSalen;
+    ForAll(
+        colBase As b;
+        {
+            EjecutivoId: b.EjecutivoId;
+            Estado: b.Estado;
+            N: If(
+                varRedModo = &quot;baja&quot;;
+                If(b.EsBaja; b.Have; 0);
+                With(
+                    {
+                        sw: Sum(Filter(colBase; Estado = b.Estado); W);
+                        tot: Sum(Filter(colBase; Estado = b.Estado); Have)
+                    };
+                    If(sw &gt; 0; Max(0; RoundDown(b.Have - b.W / sw * tot; 0)); 0)
+                )
+            )
+        }
+    )
+);;
+
+// 4. Cuánto le falta a cada uno que recibe
+ClearCollect(
+    colQ;
+    ForAll(
+        Filter(colBase; !EsBaja) As b;
+        With(
+            {
+                sw: Sum(Filter(colBase; Estado = b.Estado &amp;&amp; !EsBaja); W);
+                tot: Sum(Filter(colBase; Estado = b.Estado); Have);
+                n: Sum(Filter(colSalen; Estado = b.Estado); N);
+                sale: Coalesce(LookUp(colSalen; EjecutivoId = b.EjecutivoId &amp;&amp; Estado = b.Estado).N; 0)
+            };
+            {
+                EjecutivoId: b.EjecutivoId;
+                Estado: b.Estado;
+                W: b.W;
+                Ntot: n;
+                Q: Max(0; If(sw &gt; 0; b.W / sw; 0) * tot - (b.Have - sale))
+            }
+        )
+    )
+);;
+
+// 5. Método del mayor resto
+ClearCollect(
+    colQ2;
+    ForAll(
+        colQ As q;
+        With(
+            {
+                sq: Sum(Filter(colQ; Estado = q.Estado); Q);
+                sw: Sum(Filter(colQ; Estado = q.Estado); W)
+            };
+            {
+                EjecutivoId: q.EjecutivoId;
+                Estado: q.Estado;
+                Ntot: q.Ntot;
+                Raw: If(sq &gt; 0; q.Q * q.Ntot / sq; If(sw &gt; 0; q.W * q.Ntot / sw; 0))
+            }
+        )
+    )
+);;
+ClearCollect(
+    colEntran;
+    ForAll(
+        colQ2 As r;
+        With(
+            {
+                falta: r.Ntot - Sum(Filter(colQ2; Estado = r.Estado); RoundDown(Raw; 0));
+                mejores: CountRows(
+                    Filter(
+                        colQ2;
+                        Estado = r.Estado
+                        &amp;&amp; (Raw - RoundDown(Raw; 0) &gt; r.Raw - RoundDown(r.Raw; 0)
+                            || (Raw - RoundDown(Raw; 0) = r.Raw - RoundDown(r.Raw; 0) &amp;&amp; EjecutivoId &lt; r.EjecutivoId))
+                    )
+                )
+            };
+            {
+                EjecutivoId: r.EjecutivoId;
+                Estado: r.Estado;
+                N: RoundDown(r.Raw; 0) + If(mejores &lt; falta; 1; 0)
+            }
+        )
+    )
+);;
+Set(varPlanListo; true)
+</code></pre>
+<blockquote>
+<p>Es el mismo algoritmo del prototipo: pendientes y terminados por separado, cuotas negativas valen 0, mayor resto para que la suma sea exacta. Los empates se resuelven por menor ID.
+Se quedan en <code>colSalen</code> solo las filas con <code>N &gt; 0</code> para el flujo; en la vista previa se ven todas.</p>
+</blockquote>
+<h3>5.3 Vista previa</h3>
+<p><strong><code>lblRedResumen.Text</code>:</strong></p>
+<pre><code>If(!varPlanListo; &quot;&quot;; Sum(colSalen; N) &amp; &quot; asegurados cambian de titular en el pool &quot; &amp; varPoolVer &amp; &quot;. Nada cambia hasta que confirmes.&quot;)
+</code></pre>
+<p><strong><code>galPlan.Items</code>:</strong></p>
+<pre><code>If(
+    !varPlanListo;
+    Blank();
+    ForAll(
+        colCand As c;
+        {
+            Nombre: LookUp(colEjecutivos; ID = c.EjecutivoId).Title;
+            AntesP: Coalesce(c.ContP; 0);
+            AntesT: Coalesce(c.ContT; 0);
+            DespP: Coalesce(c.ContP; 0) - Sum(Filter(colSalen; EjecutivoId = c.EjecutivoId &amp;&amp; Estado = &quot;Pendiente&quot;); N) + Sum(Filter(colEntran; EjecutivoId = c.EjecutivoId &amp;&amp; Estado = &quot;Pendiente&quot;); N);
+            DespT: Coalesce(c.ContT; 0) - Sum(Filter(colSalen; EjecutivoId = c.EjecutivoId &amp;&amp; Estado = &quot;Terminado&quot;); N) + Sum(Filter(colEntran; EjecutivoId = c.EjecutivoId &amp;&amp; Estado = &quot;Terminado&quot;); N)
+        }
+    )
+)
+</code></pre>
+<p>Fila: <code>ThisItem.Nombre &amp; " · pendientes " &amp; ThisItem.AntesP &amp; " → " &amp; ThisItem.DespP &amp; " · terminados " &amp; ThisItem.AntesT &amp; " → " &amp; ThisItem.DespT</code>.</p>
+<h3>5.4 <code>btnRedConfirmar.OnSelect</code></h3>
+<p>Se agrega <strong>después</strong> de crear el flujo <code>AplicarRedistribucion</code> (paso 9) y de agregarlo a la app (<strong>Power Automate → Agregar flujo</strong>):</p>
+<pre><code>Set(varRedEjecutando; true);;
+Set(
+    varMarcarBaja;
+    varRedModo = &quot;baja&quot; &amp;&amp; CountRows(
+        Filter(colPesos; EjecutivoId = varRedBajaId &amp;&amp; Pool.Value &lt;&gt; varPoolVer &amp;&amp; Coalesce(ContP; 0) + Coalesce(ContT; 0) &gt; 0)
+    ) = 0
+);;
+IfError(
+    Set(
+        varRedResp;
+        AplicarRedistribucion.Run(
+            nfCorreo;
+            varRedModo;
+            varPoolVer;
+            Text(varRedBajaId);
+            If(varMarcarBaja; &quot;Sí&quot;; &quot;No&quot;);
+            JSON(Filter(colSalen; N &gt; 0); JSONFormat.Compact);
+            JSON(Filter(colEntran; N &gt; 0); JSONFormat.Compact)
+        )
+    );
+    Notify(&quot;No se pudo ejecutar la redistribución. Revisa el historial del flujo.&quot;; NotificationType.Error);
+    If(
+        varRedResp.estado = &quot;ok&quot;;
+        Notify(varRedResp.mensaje; NotificationType.Success);
+        Notify(varRedResp.mensaje; NotificationType.Error)
+    )
+);;
+Set(varRedEjecutando; false);;
+Set(varPlanListo; false);;
+ClearCollect(colEjecutivos; Filter(Pen_Ejecutivos; Estado.Value = &quot;Activo&quot;));;
+ClearCollect(colPesos; Filter(Pen_PesosPool; Activo = true))
+</code></pre>
+<blockquote>
+<p>Si el ejecutivo que sale está en <strong>los dos pools</strong> (Dayana), confirma <strong>primero un pool y luego el otro</strong>. La baja se marca sola al confirmar el último pool con asegurados.</p>
+</blockquote>
+<hr />
+<h2>Paso 6. Pantalla Ausencias (<code>scrAusencias</code>)</h2>
+<p>Quién edita: <strong>Encargada y Jefe</strong>. Ejecutivo y Director solo leen.</p>
+<h3>6.1 Crear la pantalla y cargar datos</h3>
+<p>Nueva pantalla <code>scrAusencias</code> (igual que las anteriores). <strong><code>OnVisible</code>:</strong></p>
+<pre><code>Set(varVista; &quot;ausencias&quot;);;
+ClearCollect(colEjecutivos; Filter(Pen_Ejecutivos; Estado.Value = &quot;Activo&quot;));;
+ClearCollect(
+    colAusencias;
+    AddColumns(Filter(Pen_Ausencias; Hasta &gt;= DateAdd(Today(); -60; TimeUnit.Days)); &quot;EjecutivoId&quot;; Ejecutivo.Id)
+);;
+Set(varN; Value(LookUp(Pen_Config; Title = &quot;DiasHabilesAntesAusencia&quot;).Valor));;
+Set(varM; Value(LookUp(Pen_Config; Title = &quot;DiasReactivacion&quot;).Valor))
+</code></pre>
+<blockquote>
+<p><code>Value(...)</code> lee <code>2</code> y <code>0</code> de <code>Pen_Config</code>. Si falla, revisa que el <code>Valor</code> sea solo el número.</p>
+</blockquote>
+<h3>6.2 Controles del formulario</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Propiedad</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>drpAusEjecutivo</code></td>
+<td>Items</td>
+<td><code>colEjecutivos</code> (<code>Items.Value</code> = <code>Title</code>)</td>
+</tr>
+<tr>
+<td><code>dpAusDesde</code></td>
+<td>DefaultDate</td>
+<td><code>Blank()</code></td>
+</tr>
+<tr>
+<td><code>dpAusHasta</code></td>
+<td>DefaultDate</td>
+<td><code>Blank()</code></td>
+</tr>
+<tr>
+<td><code>drpAusMotivo</code></td>
+<td>Items</td>
+<td><code>Choices(Pen_Ausencias.Motivo)</code></td>
+</tr>
+<tr>
+<td></td>
+<td>Visible de todo el formulario</td>
+<td><code>nfRol in ["Encargada"; "Jefe"]</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Corte y regreso</strong> (con los feriados de <code>colFeriados</code>). Pon esta fórmula en <code>dpAusDesde.OnChange</code> <strong>y</strong> en <code>dpAusHasta.OnChange</code>:</p>
+<pre><code>Set(
+    varAusCorte;
+    If(
+        IsBlank(dpAusDesde.SelectedDate);
+        Blank();
+        If(
+            varN &lt;= 0;
+            dpAusDesde.SelectedDate;
+            Index(
+                SortByColumns(
+                    Filter(
+                        AddColumns(Sequence(40; 1; 1); &quot;F&quot;; DateAdd(dpAusDesde.SelectedDate; -Value; TimeUnit.Days));
+                        Weekday(F; StartOfWeek.Monday) &lt; 6 &amp;&amp; !(F in colFeriados.Fecha)
+                    );
+                    &quot;F&quot;; SortOrder.Descending
+                );
+                varN
+            ).F
+        )
+    )
+);;
+Set(
+    varAusRegreso;
+    If(
+        IsBlank(dpAusHasta.SelectedDate);
+        Blank();
+        Index(
+            SortByColumns(
+                Filter(
+                    AddColumns(Sequence(40; 1; 1); &quot;F&quot;; DateAdd(dpAusHasta.SelectedDate; Value; TimeUnit.Days));
+                    Weekday(F; StartOfWeek.Monday) &lt; 6 &amp;&amp; !(F in colFeriados.Fecha)
+                );
+                &quot;F&quot;; SortOrder.Ascending
+            );
+            1 + varM
+        ).F
+    )
+)
+</code></pre>
+<p><strong><code>lblAusMensaje.Text</code>:</strong></p>
+<pre><code>If(
+    IsBlank(varAusCorte) || IsBlank(varAusRegreso); &quot;Elige las fechas.&quot;;
+    dpAusHasta.SelectedDate &lt; dpAusDesde.SelectedDate; &quot;La fecha final es anterior a la inicial.&quot;;
+    &quot;Deja de recibir el &quot; &amp; Text(varAusCorte; &quot;dddd dd/mm/yyyy&quot;; &quot;es-PE&quot;) &amp; &quot; · vuelve a recibir el &quot; &amp; Text(varAusRegreso; &quot;dddd dd/mm/yyyy&quot;; &quot;es-PE&quot;)
+)
+</code></pre>
+<h3>6.3 <code>btnAusRegistrar</code></h3>
+<p><strong><code>DisplayMode</code>:</strong></p>
+<pre><code>If(
+    nfRol in [&quot;Encargada&quot;; &quot;Jefe&quot;] &amp;&amp; !IsBlank(drpAusEjecutivo.Selected) &amp;&amp; !IsBlank(varAusCorte) &amp;&amp; !IsBlank(varAusRegreso)
+    &amp;&amp; dpAusHasta.SelectedDate &gt;= dpAusDesde.SelectedDate
+    &amp;&amp; CountRows(Filter(colAusencias; EjecutivoId = drpAusEjecutivo.Selected.ID &amp;&amp; FechaCorte &lt; varAusRegreso &amp;&amp; FechaRegreso &gt; varAusCorte)) = 0;
+    DisplayMode.Edit;
+    DisplayMode.Disabled
+)
+</code></pre>
+<p><strong><code>OnSelect</code>:</strong></p>
+<pre><code>IfError(
+    Patch(
+        Pen_Ausencias;
+        Defaults(Pen_Ausencias);
+        {
+            Title: drpAusEjecutivo.Selected.Title &amp; &quot; &quot; &amp; Text(dpAusDesde.SelectedDate; &quot;dd/mm/yyyy&quot;);
+            Ejecutivo: {Id: drpAusEjecutivo.Selected.ID; Value: drpAusEjecutivo.Selected.Title};
+            Desde: dpAusDesde.SelectedDate;
+            Hasta: dpAusHasta.SelectedDate;
+            Motivo: drpAusMotivo.Selected;
+            FechaCorte: varAusCorte;
+            FechaRegreso: varAusRegreso
+        }
+    );
+    Notify(&quot;No se pudo registrar la ausencia.&quot;; NotificationType.Error);
+    Notify(&quot;Ausencia registrada.&quot;; NotificationType.Success);;
+    ClearCollect(colAusencias; AddColumns(Filter(Pen_Ausencias; Hasta &gt;= DateAdd(Today(); -60; TimeUnit.Days)); &quot;EjecutivoId&quot;; Ejecutivo.Id))
+)
+</code></pre>
+<p><strong>Bloqueo con motivo:</strong> <code>lblAusBloqueo.Text</code> = «Esa ausencia se cruza con otra del mismo ejecutivo.» cuando el <code>CountRows</code> del <code>DisplayMode</code> sea mayor que 0.</p>
+<h3>6.4 Lista de ausencias</h3>
+<p><strong><code>galAusencias.Items</code>:</strong> <code>SortByColumns(colAusencias; "Desde"; SortOrder.Descending)</code></p>
+<p>Fila: <code>ThisItem.Ejecutivo.Value &amp; " · " &amp; Text(ThisItem.Desde; "dd/mm") &amp; " al " &amp; Text(ThisItem.Hasta; "dd/mm/yyyy") &amp; " · deja de recibir " &amp; Text(ThisItem.FechaCorte; "dd/mm") &amp; " · vuelve " &amp; Text(ThisItem.FechaRegreso; "dd/mm")</code></p>
+<p>Estado (<code>lblAusEstado.Text</code>): <code>If(Today() &lt; ThisItem.FechaCorte; "Programada"; Today() &lt; ThisItem.FechaRegreso; "En curso"; "Finalizada")</code></p>
+<p><strong><code>btnAusAnular</code></strong> (<code>Visible</code> = <code>nfRol in ["Encargada"; "Jefe"] &amp;&amp; Today() &lt; ThisItem.FechaCorte</code>), <code>OnSelect</code>:</p>
+<pre><code>Remove(Pen_Ausencias; LookUp(Pen_Ausencias; ID = ThisItem.ID));;
+Remove(colAusencias; ThisItem);;
+Notify(&quot;Ausencia anulada.&quot;; NotificationType.Success)
+</code></pre>
+<blockquote>
+<p>Solo se anula una ausencia que <strong>aún no empezó</strong>. Una en curso no se anula desde la app.</p>
+</blockquote>
+<h3>6.5 Bitácora</h3>
+<p><code>galBitacora.Items</code>: <code>FirstN(Sort(Pen_Bitacora; ID; SortOrder.Descending); 15)</code>; texto <code>ThisItem.Title &amp; " · " &amp; ThisItem.Detalle</code>. Se llena con <code>ProcesarAusencias</code> (paso 10).</p>
+<p><strong>Resultado esperado:</strong> con <code>Desde</code> = martes 5/1/2027 y N = 2, «deja de recibir» = <strong>jueves 31/12/2026</strong> (el 1/1 es feriado y 2 y 3/1 son fin de semana). Con <code>Hasta</code> = viernes 15/1/2027 y M = 0, «vuelve a recibir» = <strong>lunes 18/1/2027</strong>.</p>
+<hr />
+<h2>Paso 7. Pantalla Configuración (<code>scrConfig</code>)</h2>
+<p>Quién entra: <strong>Encargada, Jefe y Director</strong> (el Director solo lee). El Ejecutivo no ve la pestaña.</p>
+<h3>7.1 Fórmulas con nombre</h3>
+<p>Al final de <code>App.Formulas</code>:</p>
+<pre><code>nfPuedeConfigurar = nfRol in [&quot;Encargada&quot;; &quot;Jefe&quot;];
+nfEsJefe = nfRol = &quot;Jefe&quot;;
+</code></pre>
+<h3>7.2 Estructura</h3>
+<pre><code>conVista
+├─ lblCfgTitulo
+├─ conCfgTabs (horizontal)  btnCfgPesos · btnCfgAcciones · btnCfgClientes · btnCfgTipos · btnCfgParam
+└─ conCfgCuerpo
+     ├─ conCfgPesos      Visible = varCfgTab = &quot;pesos&quot;
+     ├─ conCfgAcciones   Visible = varCfgTab = &quot;acciones&quot;
+     ├─ conCfgClientes   Visible = varCfgTab = &quot;clientes&quot;
+     ├─ conCfgTipos      Visible = varCfgTab = &quot;tipos&quot;
+     └─ conCfgParam      Visible = varCfgTab = &quot;param&quot;
+</code></pre>
+<p><strong><code>scrConfig.OnVisible</code>:</strong></p>
+<pre><code>Set(varVista; &quot;config&quot;);;
+Set(varCfgTab; &quot;pesos&quot;);;
+ClearCollect(colEjecutivos; Filter(Pen_Ejecutivos; Estado.Value = &quot;Activo&quot;));;
+ClearCollect(colPesos; Filter(Pen_PesosPool; Activo = true))
+</code></pre>
+<p>Cada botón de pestaña: <code>Set(varCfgTab; "pesos")</code> (y así con los demás).</p>
+<h3>7.3 Pesos por pool (<code>conCfgPesos</code>)</h3>
+<p>Texto de ayuda: «Cambiar un peso afecta solo a los <strong>próximos</strong> asegurados. Para mover los que ya tienen, usa Redistribución en Carga y reparto.»</p>
+<p><code>galCfgPesos.Items</code>: <code>SortByColumns(colPesos; "Pool"; SortOrder.Ascending)</code></p>
+<table>
+<thead>
+<tr>
+<th>Control (dentro de la fila)</th>
+<th>Propiedad</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lblCfgPesoNom</code></td>
+<td>Text</td>
+<td><code>LookUp(colEjecutivos; ID = ThisItem.EjecutivoId).Title &amp; " · " &amp; ThisItem.Pool.Value</code></td>
+</tr>
+<tr>
+<td><code>txtCfgPesoP</code></td>
+<td>Default</td>
+<td><code>Text(ThisItem.PesoPendientes; "0.00")</code></td>
+</tr>
+<tr>
+<td></td>
+<td>Format</td>
+<td><code>TextFormat.Number</code></td>
+</tr>
+<tr>
+<td><code>txtCfgPesoT</code></td>
+<td>Default</td>
+<td><code>Text(ThisItem.PesoTerminados; "0.00")</code></td>
+</tr>
+<tr>
+<td><code>btnCfgPesoGuardar</code></td>
+<td>DisplayMode</td>
+<td><code>If(nfPuedeConfigurar &amp;&amp; IsNumeric(txtCfgPesoP.Text) &amp;&amp; IsNumeric(txtCfgPesoT.Text) &amp;&amp; Value(txtCfgPesoP.Text) &gt;= 0 &amp;&amp; Value(txtCfgPesoP.Text) &lt;= 1 &amp;&amp; Value(txtCfgPesoT.Text) &gt;= 0 &amp;&amp; Value(txtCfgPesoT.Text) &lt;= 1; DisplayMode.Edit; DisplayMode.Disabled)</code></td>
+</tr>
+<tr>
+<td></td>
+<td>OnSelect</td>
+<td>ver abajo</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>btnCfgPesoGuardar.OnSelect</code>:</strong></p>
+<pre><code>IfError(
+    Patch(
+        Pen_PesosPool;
+        LookUp(Pen_PesosPool; ID = ThisItem.ID);
+        {PesoPendientes: Value(txtCfgPesoP.Text); PesoTerminados: Value(txtCfgPesoT.Text)}
+    );
+    Notify(&quot;No se pudo guardar el peso.&quot;; NotificationType.Error);
+    Notify(&quot;Peso guardado.&quot;; NotificationType.Success);;
+    ClearCollect(colPesos; Filter(Pen_PesosPool; Activo = true))
+)
+</code></pre>
+<blockquote>
+<p>Rango permitido: de 0 a 1, con 2 decimales. Si el peso queda en 0, esa persona deja de recibir casos nuevos en ese pool.</p>
+</blockquote>
+<h3>7.4 Acciones del ejecutivo (N13, configurables)</h3>
+<p><code>galCfgAcciones.Items</code>: <code>Sort(Pen_CatRespuestas; Orden; SortOrder.Ascending)</code>  (incluye las ocultas)</p>
+<p>Fila: <code>txtCfgAccTitulo</code> (Default <code>ThisItem.Title</code>), <code>txtCfgAccOrden</code> (Default <code>Text(ThisItem.Orden)</code>), <code>tglCfgAccActivo</code> (Default <code>ThisItem.Activo</code>), <code>tglCfgAccCierra</code> (Default <code>ThisItem.CierraPendiente</code>), botón Guardar:</p>
+<pre><code>IfError(
+    Patch(
+        Pen_CatRespuestas;
+        LookUp(Pen_CatRespuestas; ID = ThisItem.ID);
+        {Title: Trim(txtCfgAccTitulo.Text); Orden: Value(txtCfgAccOrden.Text); Activo: tglCfgAccActivo.Value; CierraPendiente: tglCfgAccCierra.Value}
+    );
+    Notify(&quot;No se pudo guardar la acción.&quot;; NotificationType.Error);
+    Notify(&quot;Acción guardada.&quot;; NotificationType.Success);;
+    ClearCollect(colRespuestas; Sort(Filter(Pen_CatRespuestas; Activo = true); Orden; SortOrder.Ascending))
+)
+</code></pre>
+<p>Agregar una acción (<code>btnCfgAccNueva</code>, con <code>txtCfgAccNuevaTitulo</code>, <code>txtCfgAccNuevaCodigo</code>):</p>
+<pre><code>If(
+    !IsBlank(LookUp(Pen_CatRespuestas; Codigo = Upper(Trim(txtCfgAccNuevaCodigo.Text))));
+    Notify(&quot;Ese código ya existe.&quot;; NotificationType.Warning);
+    IfError(
+        Patch(
+            Pen_CatRespuestas;
+            Defaults(Pen_CatRespuestas);
+            {
+                Title: Trim(txtCfgAccNuevaTitulo.Text);
+                Codigo: Upper(Trim(txtCfgAccNuevaCodigo.Text));
+                CierraPendiente: true;
+                Orden: Coalesce(Max(Pen_CatRespuestas; Orden); 0) + 1;
+                Activo: true
+            }
+        );
+        Notify(&quot;No se pudo agregar.&quot;; NotificationType.Error);
+        Notify(&quot;Acción agregada.&quot;; NotificationType.Success);;
+        Reset(txtCfgAccNuevaTitulo);; Reset(txtCfgAccNuevaCodigo)
+    )
+)
+</code></pre>
+<blockquote>
+<p><strong>Las acciones no se borran, se ocultan</strong> (<code>Activo</code> = No). Así los ingresos antiguos conservan su acción. Los ejecutivos ven el cambio al <strong>reabrir la app</strong> (se carga en <code>App.OnStart</code>).
+<strong>[A VERIFICAR]</strong> el tipo de <code>Orden</code> (si es Número, el <code>Value</code> funciona; si fuera texto, quita el <code>Value</code>).</p>
+</blockquote>
+<h3>7.5 Clientes importantes</h3>
+<p><code>galCfgClientes.Items</code>: <code>Sort(Pen_ClientesImportantes; Title; SortOrder.Ascending)</code></p>
+<p>Alta (<code>btnCfgCliAgregar</code>), con <code>txtCfgCliRuc</code>, <code>txtCfgCliRazon</code>, <code>drpCfgCliEjecutivo</code> (<code>Items</code> = <code>Filter(colPesos; Pool.Value = "Importantes")</code> con <code>Items.Value</code> = <code>Ejecutivo.Value</code>; vacío = sin ejecutivo fijo):</p>
+<pre><code>If(
+    !IsMatch(Trim(txtCfgCliRuc.Text); &quot;\d{11}&quot;);
+    Notify(&quot;El RUC debe tener 11 dígitos.&quot;; NotificationType.Warning);
+    !IsBlank(LookUp(Pen_ClientesImportantes; Title = Trim(txtCfgCliRuc.Text)));
+    Notify(&quot;Ese RUC ya está en la lista.&quot;; NotificationType.Warning);
+    IfError(
+        Patch(
+            Pen_ClientesImportantes;
+            Defaults(Pen_ClientesImportantes);
+            {
+                Title: Trim(txtCfgCliRuc.Text);
+                RazonSocial: Upper(Trim(txtCfgCliRazon.Text));
+                EjecutivoFijo: If(IsBlank(drpCfgCliEjecutivo.Selected); Blank(); {Id: drpCfgCliEjecutivo.Selected.EjecutivoId; Value: drpCfgCliEjecutivo.Selected.Ejecutivo.Value});
+                Activo: true
+            }
+        );
+        Notify(&quot;No se pudo agregar.&quot;; NotificationType.Error);
+        Notify(&quot;Cliente agregado.&quot;; NotificationType.Success)
+    )
+)
+</code></pre>
+<p>Para cambiar el ejecutivo fijo o desactivar un cliente, en cada fila: <code>drpCfgCliFijo</code> y <code>tglCfgCliActivo</code> con su botón Guardar (mismo <code>Patch</code> por <code>ID</code>). <strong>No se borran clientes.</strong></p>
+<blockquote>
+<p>Un cliente nuevo en esta lista afecta a los <strong>asegurados nuevos</strong> de ese RUC. Los que ya están en el padrón no cambian de pool solos.</p>
+</blockquote>
+<h3>7.6 Tipos de documento y plazos</h3>
+<p><code>galCfgTipos.Items</code>: <code>Sort(Pen_CatTiposIngreso; Prioridad; SortOrder.Ascending)</code>. Fila: <code>txtCfgTipoPlazo</code> (<code>Default</code> = <code>Text(ThisItem.PlazoDiasHabiles)</code>), <code>tglCfgTipoActivo</code>, Guardar con <code>Patch</code> por <code>ID</code> y luego <code>ClearCollect(colTipos; Filter(Pen_CatTiposIngreso; Activo = true))</code>.
+- Etiqueta de la columna: «Plazo (días calendario)».
+- <strong>Solo el Jefe edita</strong> (<code>DisplayMode</code> = <code>If(nfEsJefe; DisplayMode.Edit; DisplayMode.Disabled)</code>). <strong>[Confirma si la Encargada también]</strong>.
+- Cambiar un plazo <strong>no recalcula</strong> los ingresos ya registrados.</p>
+<h3>7.7 Parámetros (<code>conCfgParam</code>, solo Jefe edita)</h3>
+<p>Dos filas de <code>Pen_Config</code>: <code>DiasHabilesAntesAusencia</code> (N) y <code>DiasReactivacion</code> (M). Controles <code>txtCfgN</code> y <code>txtCfgM</code> con <code>Default</code> = <code>LookUp(Pen_Config; Title = "DiasHabilesAntesAusencia").Valor</code>, y Guardar:</p>
+<pre><code>Patch(Pen_Config; LookUp(Pen_Config; Title = &quot;DiasHabilesAntesAusencia&quot;); {Valor: Text(Value(txtCfgN.Text))});;
+Patch(Pen_Config; LookUp(Pen_Config; Title = &quot;DiasReactivacion&quot;); {Valor: Text(Value(txtCfgM.Text))});;
+Notify(&quot;Parámetros guardados.&quot;; NotificationType.Success)
+</code></pre>
+<p>Debajo, muestra la lista de feriados en <strong>solo lectura</strong> (<code>galCfgFeriados.Items</code> = <code>Sort(colFeriados; Fecha; SortOrder.Ascending)</code>): la mantiene Mapfre en <code>FERIADOS_CORPORATIVOS</code>.</p>
+<p><strong>Resultado esperado:</strong> la Encargada cambia un peso y una acción; el Director ve todo con los botones deshabilitados; solo el Jefe edita plazos y N/M.</p>
+<hr />
+<h2>Paso 8. Panel general y menú completo</h2>
+<h3>8.1 Cargar los números del panel (<code>scrPanel.OnVisible</code>)</h3>
+<p>Agrega al final del <code>OnVisible</code> actual:</p>
+<pre><code>;;
+If(
+    nfRol &lt;&gt; &quot;Ejecutivo&quot;;
+    ClearCollect(colEjecutivos; Filter(Pen_Ejecutivos; Estado.Value = &quot;Activo&quot;));;
+    Set(varPorRegistrar; CountRows(Filter(Pen_Ingresos; Estado.Value = &quot;Por registrar&quot;)));;
+    Set(varIngresosHoy; CountRows(Filter(Pen_Ingresos; FechaRecepcion = Today())));;
+    Set(varSinResponder; CountRows(Filter(Pen_Ingresos; Estado.Value = &quot;Registrado&quot; &amp;&amp; FechaRespuesta = Blank())));;
+    ClearCollect(
+        colPanelEj;
+        ForAll(
+            colEjecutivos As e;
+            {
+                EjecutivoId: e.ID;
+                Nombre: e.Title;
+                Recibe: e.RecibeCasos;
+                SinResp: CountRows(Filter(Pen_Ingresos; PortadorId = e.ID &amp;&amp; Estado.Value = &quot;Registrado&quot; &amp;&amp; FechaRespuesta = Blank()));
+                Vencidos: CountRows(Filter(Pen_Ingresos; PortadorId = e.ID &amp;&amp; Estado.Value = &quot;Registrado&quot; &amp;&amp; FechaRespuesta = Blank() &amp;&amp; FechaLimite &lt; Today()));
+                Pendientes: Coalesce(e.ContActivo; 0);
+                Cubre: Coalesce(e.ContCubre; 0)
+            }
+        )
+    )
+)
+</code></pre>
+<h3>8.2 Contenido de <code>conPanelGeneral</code></h3>
+<p>Reemplaza el texto «El resumen del equipo se arma en la parte 3» de <code>lblPanGenAyuda</code> por: <code>"Situación al " &amp; Text(Today(); "dddd dd/mm/yyyy"; "es-PE")</code>.</p>
+<p>Agrega una fila de 6 indicadores (<code>conKpis</code>, horizontal con ajuste): </p>
+<table>
+<thead>
+<tr>
+<th>Indicador</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Por registrar</td>
+<td><code>varPorRegistrar</code></td>
+</tr>
+<tr>
+<td>Ingresos de hoy</td>
+<td><code>varIngresosHoy</code></td>
+</tr>
+<tr>
+<td>Sin responder</td>
+<td><code>varSinResponder</code></td>
+</tr>
+<tr>
+<td>Vencidos</td>
+<td><code>varVencidos</code></td>
+</tr>
+<tr>
+<td>Asegurados pendientes</td>
+<td><code>Sum(Pen_Ejecutivos; Coalesce(ContP; 0))</code> (suma de <code>ContP</code>; refleja lo que dejó <code>RecalcularCarga</code>)</td>
+</tr>
+<tr>
+<td>Cubriendo (total)</td>
+<td><code>Sum(colPanelEj; Cubre)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Y <code>galPanelEj</code> con <code>Items</code> = <code>colPanelEj</code>; fila: <code>ThisItem.Nombre &amp; If(ThisItem.EjecutivoId in colAusentesHoy.EjecutivoId; " · En ausencia"; If(ThisItem.Recibe; " · Recibe"; " · No recibe")) &amp; " · sin responder " &amp; ThisItem.SinResp &amp; " · vencidos " &amp; ThisItem.Vencidos &amp; " · pendientes como activo " &amp; ThisItem.Pendientes &amp; " · cubre " &amp; ThisItem.Cubre</code>.</p>
+<blockquote>
+<p>Agrega a <code>scrPanel.OnVisible</code> el <code>ClearCollect(colAusentesHoy; ...)</code> igual al de <code>scrRegistrar.OnVisible</code>.
+Los 3 roles (Encargada, Jefe, Director) ven este panel. El Ejecutivo sigue viendo el suyo.</p>
+</blockquote>
+<h3>8.3 <code>galMenu.OnSelect</code> en <strong>todas</strong> las pantallas</h3>
+<p>Reemplaza en <code>scrPanel</code>, <code>scrRegistrar</code>, <code>scrIngresos</code>, <code>scrPadron</code>, <code>scrCarga</code>, <code>scrAusencias</code> y <code>scrConfig</code>:</p>
+<pre><code>Navigate(
+    Switch(
+        ThisItem.Id;
+        &quot;panel&quot;; scrPanel;
+        &quot;registrar&quot;; scrRegistrar;
+        &quot;ingresos&quot;; scrIngresos;
+        &quot;padron&quot;; scrPadron;
+        &quot;carga&quot;; scrCarga;
+        &quot;ausencias&quot;; scrAusencias;
+        &quot;config&quot;; scrConfig;
+        scrPanel
+    );
+    ScreenTransition.None
+)
+</code></pre>
+<p><code>galMenu.Items</code> ya filtra por rol (el Ejecutivo solo ve Panel, Ingresos, Carga y Ausencias). Comprueba que <strong>Padrón y Configuración</strong> tampoco se vean para el Ejecutivo.</p>
+<hr />
+<h2>Paso 9. Flujos de Power Automate</h2>
+<blockquote>
+<p>Todos se crean <strong>dentro de la solución</strong> <code>SCTRPension</code>, con la cuenta sctrpension y <strong>solo conectores estándar</strong>. Los <strong>bucles con muchos elementos</strong> dependen del límite de solicitudes diarias de tu licencia: una redistribución de ~2 000 asegurados hace ~2 000 actualizaciones. Si se acerca al límite, avísame y cambiamos a actualización por lotes.</p>
+</blockquote>
+<h3>9.1 <code>RecalcularCarga</code> (cada noche y bajo demanda)</h3>
+<p><strong>Disparadores:</strong> crea dos flujos. <code>RecalcularCarga</code> con el disparador <strong>Power Apps (V2)</strong> (sin entradas) y <code>RecalcularCargaNocturno</code> con <strong>Recurrencia</strong> (lunes a viernes, 5:30, zona <code>SA Pacific Standard Time</code>) que lo llama con <strong>Ejecutar un flujo secundario</strong> (<em>Run a Child Flow</em>). <strong>[A VERIFICAR]</strong> que el conector del flujo secundario esté permitido sin licencia premium en tu entorno; si no, copia las acciones en el nocturno.</p>
+<p>Acciones de <code>RecalcularCarga</code>:
+1. <strong><code>Asegurados</code></strong>: SharePoint → <em>Obtener elementos</em> en <code>Pen_AsignacionAsegurados</code>. <strong>Consulta de selección:</strong> <code>ID,EstadoCarga,Importante,Titular,Activo,IdTitular,IdActivo</code>. <strong>Recuento de principales:</strong> <code>100000</code>. En <strong>Configuración</strong> activa <strong>Paginación</strong> con umbral <code>20000</code>.
+2. <strong><code>Pesos</code></strong>: <em>Obtener elementos</em> en <code>Pen_PesosPool</code> (todos, sin filtro).
+3. <strong><code>PorCadaPeso</code></strong>: <em>Aplicar a cada uno</em> sobre <code>outputs('Pesos')?['body/value']</code>, <strong>simultaneidad 1</strong>:
+   1. <strong><code>ContP</code></strong>: Redactar → <code>length(body('FiltrarP'))</code>, donde <strong><code>FiltrarP</code></strong> es <em>Filtrar matriz</em> sobre <code>outputs('Asegurados')?['body/value']</code>, modo avanzado:
+      <code>@and(equals(item()?['Titular/Id'], items('PorCadaPeso')?['EjecutivoId']), equals(item()?['EstadoCarga/Value'], 'Pendiente'), equals(coalesce(item()?['Importante'], false), equals(items('PorCadaPeso')?['Pool/Value'], 'Importantes')))</code>
+   2. <strong><code>ContT</code></strong>: igual con <strong><code>FiltrarT</code></strong> y <code>'Terminado'</code>.
+   3. <strong><code>ActualizarPeso</code></strong>: <em>Actualizar elemento</em> en <code>Pen_PesosPool</code>. Id <code>items('PorCadaPeso')?['ID']</code>, Title <code>items('PorCadaPeso')?['Title']</code>, ContP y ContT con las salidas de los pasos anteriores.
+4. <strong><code>Ejecutivos</code></strong>: <em>Obtener elementos</em> en <code>Pen_Ejecutivos</code>. <strong><code>PorCadaEjecutivo</code></strong> (simultaneidad 1): calcula
+   - <code>ContP</code> total = suma de los <code>ContP</code> de sus filas de <code>Pen_PesosPool</code>,
+   - <code>ContActivo</code> = <code>length(</code> <em>Filtrar matriz</em> de asegurados con <code>Activo/Id</code> = ID del ejecutivo y <code>EstadoCarga/Value</code> = <code>Pendiente</code> <code>)</code>,
+   - <code>ContCubre</code> = igual, pero con <code>Activo/Id</code> = ID y <code>Titular/Id</code> distinto de ID,
+   y los escribe con <em>Actualizar elemento</em> en <code>Pen_Ejecutivos</code> (<code>ContP</code>, <code>ContT</code>, <code>ContActivo</code>, <code>ContCubre</code>).
+5. Si <code>Titular/Id</code> no se ve en la salida, revisa los nombres reales con <strong>Probar</strong> → la salida de <code>Asegurados</code>. Los campos de búsqueda aparecen como <code>Titular/Id</code> y <code>Titular/Value</code>.</p>
+<p><strong>Resultado esperado:</strong> tras ejecutarlo, los <code>ContP</code> y <code>ContT</code> de <code>Pen_PesosPool</code> coinciden con los conteos del Padrón.</p>
+<h3>9.2 <code>AplicarRedistribucion</code></h3>
+<p><strong>Disparador:</strong> <em>Power Apps (V2)</em>. Entradas (todas <strong>Texto</strong>): <code>Usuario</code>, <code>Modo</code>, <code>Pool</code>, <code>BajaId</code>, <code>MarcarBaja</code>, <code>Salen</code>, <code>Entran</code>.</p>
+<ol>
+<li><strong><code>ValidarJefe</code></strong>: <em>Obtener elementos</em> en <code>Pen_UsuariosApp</code>, filtro <code>Title eq '@{toLower(triggerBody()?['text'])}' and Rol eq 'Jefe' and Activo eq 1</code>, recuento 1.
+   - Si <code>length(...?['body/value'])</code> es 0: <strong>Responder a Power Apps</strong> con <code>estado</code> = <code>error</code>, <code>mensaje</code> = <code>Solo el Jefe puede confirmar una redistribución.</code> y <strong>Finalizar</strong> (Correcto).</li>
+<li><strong><code>BloqueoLeer</code></strong>: <em>Obtener elementos</em> en <code>Pen_Config</code>, <code>Title eq 'RedistribucionEnCurso'</code>. Si existe y <code>Valor</code> es <code>Sí</code>: responder <code>error</code> (<code>Hay otra redistribución en curso</code>) y finalizar. Si no existe, créala (<code>Tipo</code> Booleano). Luego <strong><code>BloqueoPoner</code></strong>: <em>Actualizar elemento</em> con <code>Valor</code> = <code>Sí</code>.</li>
+<li><strong><code>SalenJSON</code></strong> y <strong><code>EntranJSON</code></strong>: <em>Analizar JSON</em>. Esquemas:
+   <code>json
+   {"type":"array","items":{"type":"object","properties":{"EjecutivoId":{"type":"integer"},"Estado":{"type":"string"},"N":{"type":"integer"}}}}</code></li>
+<li><strong><code>PorCadaEstado</code></strong>: <em>Aplicar a cada uno</em> sobre <code>createArray('Pendiente','Terminado')</code>, <strong>simultaneidad 1</strong>. Dentro:</li>
+<li><strong><code>FiltroPool</code></strong>: Redactar → <code>if(equals(triggerBody()?['text_1'], 'Importantes'), 'Importante eq 1', 'Importante ne 1')</code>.</li>
+<li><strong><code>ReiniciarMover</code></strong>: <em>Establecer variable</em> <code>Mover</code> = <code>[]</code> (variable de matriz creada al inicio del flujo, junto con <code>Cola</code>, <code>ColaTmp</code>, <code>TotalN</code> = 0 y <code>Aplicados</code> = 0).</li>
+<li><strong>Si <code>Modo</code> = <code>baja</code>:</strong> <em>Obtener elementos</em> en <code>Pen_AsignacionAsegurados</code>, filtro <code>IdTitular eq @{triggerBody()?['text_3']} and EstadoCarga eq '@{items('PorCadaEstado')}' and @{outputs('FiltroPool')}</code>, ordenar por <code>FechaSiniestro asc</code>, recuento 5000. Luego <code>Mover</code> = <code>body('SeleccionarMover')</code>.</li>
+<li><strong>Si no (rebalanceo):</strong> <strong><code>PorCadaSalida</code></strong> sobre <code>body('SalenJSON')</code> filtrado por <code>Estado</code> = el estado actual. Dentro: <em>Obtener elementos</em> con filtro <code>IdTitular eq @{items('PorCadaSalida')?['EjecutivoId']} and EstadoCarga eq '...' and @{outputs('FiltroPool')}</code>, <strong>ordenar por <code>FechaSiniestro desc</code></strong>, <strong>recuento = <code>items('PorCadaSalida')?['N']</code></strong>, y agrega el resultado a <code>Mover</code> con el patrón <code>MoverTmp</code> → <code>Mover</code> (una variable no puede referirse a sí misma): <code>union(variables('Mover'), body('SeleccionarSalida'))</code>.</li>
+<li><strong><code>SeleccionarMover</code></strong> (<em>Seleccionar</em>) deja solo: <code>ID</code> = <code>item()?['ID']</code>, <code>Fecha</code> = <code>item()?['FechaSiniestro']</code>, <code>IdTitular</code> = <code>item()?['IdTitular']</code>, <code>IdActivo</code> = <code>item()?['IdActivo']</code>.</li>
+<li><strong><code>MoverOrdenado</code></strong>: Redactar → <code>sort(variables('Mover'), 'Fecha')</code> (de la fecha de siniestro más antigua a la más reciente).</li>
+<li><strong><code>ReiniciarCola</code></strong>: <code>Cola</code> = <code>[]</code>, <code>TotalN</code> = 0.</li>
+<li><strong><code>PorCadaEntrada</code></strong>: sobre <code>body('EntranJSON')</code> filtrado por estado y <code>N &gt; 0</code>. Dentro:<ul>
+<li><strong><code>Posiciones</code></strong> (<em>Seleccionar</em>) desde <code>range(0, items('PorCadaEntrada')?['N'])</code>, con el mapa
+    <code>{"id": @{items('PorCadaEntrada')?['EjecutivoId']}, "pos": @{add(div(add(item(), 0.5), items('PorCadaEntrada')?['N']), div(items('PorCadaEntrada')?['EjecutivoId'], 1000000))}}</code></li>
+<li><code>ColaTmp</code> = <code>union(variables('Cola'), body('Posiciones'))</code> y luego <code>Cola</code> = <code>variables('ColaTmp')</code>.</li>
+<li>Incrementar <code>TotalN</code> en <code>items('PorCadaEntrada')?['N']</code>.<blockquote>
+<p>Con <code>pos = (i + 0,5) / N</code> cada ejecutivo recibe sus casos <strong>repartidos de forma pareja entre antiguos y recientes</strong>; el segundo sumando (el ID dividido entre un millón) solo desempata.</p>
+</blockquote>
+</li>
+</ul>
+</li>
+<li><strong><code>Validar</code></strong>: Condición → <code>equals(length(variables('Mover')), variables('TotalN'))</code>. <strong>No:</strong> liberar el bloqueo, <strong>Responder</strong> <code>error</code> con <code>El padrón cambió desde la vista previa. Vuelve a calcular.</code> y finalizar.</li>
+<li><strong><code>ColaOrdenada</code></strong>: Redactar → <code>sort(variables('Cola'), 'pos')</code>.</li>
+<li><strong><code>Pares</code></strong> (<em>Seleccionar</em>) desde <code>range(0, length(outputs('MoverOrdenado')))</code>, mapa: <code>{"ID": @{outputs('MoverOrdenado')[item()]['ID']}, "Destino": @{outputs('ColaOrdenada')[item()]['id']}, "IdTitular": @{outputs('MoverOrdenado')[item()]['IdTitular']}, "IdActivo": @{outputs('MoverOrdenado')[item()]['IdActivo']}}</code></li>
+<li><strong><code>Aplicar</code></strong>: <em>Aplicar a cada uno</em> sobre <code>body('Pares')</code>, <strong>simultaneidad 20</strong>. Dentro, <em>Actualizar elemento</em> en <code>Pen_AsignacionAsegurados</code>:<ul>
+<li>Id: <code>items('Aplicar')?['ID']</code></li>
+<li><strong>Titular Id:</strong> <code>items('Aplicar')?['Destino']</code> · <strong>IdTitular:</strong> igual</li>
+<li><strong>Activo Id:</strong> <code>if(or(equals(items('Aplicar')?['IdActivo'], items('Aplicar')?['IdTitular']), equals(items('Aplicar')?['IdActivo'], null)), items('Aplicar')?['Destino'], items('Aplicar')?['IdActivo'])</code> · <strong>IdActivo:</strong> igual<blockquote>
+<p>Si el asegurado está <strong>cubierto</strong> por otro (activo distinto del titular), solo cambia el titular y el activo se mantiene. Si no está cubierto, el activo acompaña al titular.</p>
+</blockquote>
+</li>
+<li>Incrementar <code>Aplicados</code> en 1.</li>
+</ul>
+</li>
+<li><strong>Si <code>Modo</code> = <code>baja</code>:</strong> 
+   - <em>Obtener elementos</em> en <code>Pen_PesosPool</code> con <code>EjecutivoId eq @{triggerBody()?['text_3']} and Pool eq '@{triggerBody()?['text_1']}'</code> y <strong>Actualizar elemento</strong> con <code>Activo</code> = <code>No</code>.
+   - Si <code>MarcarBaja</code> = <code>Sí</code>: <em>Actualizar elemento</em> en <code>Pen_Ejecutivos</code> (ID = <code>BajaId</code>): <code>Estado</code> = <code>Baja</code>, <code>RecibeCasos</code> = <code>No</code>.</li>
+<li><strong><code>Recalcular</code></strong>: <em>Ejecutar un flujo secundario</em> → <code>RecalcularCarga</code>.</li>
+<li><strong><code>BloqueoQuitar</code></strong>: <code>Valor</code> = <code>No</code>. Para que el bloqueo <strong>se libere siempre</strong>, encierra los pasos 3 a 6 en un <strong>Ámbito</strong> y agrega después un ámbito paralelo configurado <strong>«Se ejecuta después de» → ha fallado</strong> que ponga <code>Valor</code> = <code>No</code> y responda <code>error</code>.</li>
+<li><strong><code>Responder a Power Apps</code></strong>: <code>estado</code> = <code>ok</code>, <code>mensaje</code> = <code>concat('Listo: ', variables('Aplicados'), ' asegurados cambiaron de titular.')</code>.</li>
+</ol>
+<p><strong>Salidas del disparador:</strong> agrega a <em>Responder a Power Apps</em> dos salidas de texto: <code>estado</code> y <code>mensaje</code>.</p>
+<p><strong>Resultado esperado:</strong> una redistribución de prueba con 6 asegurados (usa un pool de prueba o el de Importantes con pocos casos) mueve exactamente lo que mostró la vista previa; <code>Pen_PesosPool.ContP</code> y <code>ContT</code> cuadran después.</p>
+<h3>9.3 <code>ProcesarAusencias</code> (6:00 de lunes a viernes)</h3>
+<p><strong>Disparador:</strong> <em>Recurrencia</em>, semanal, lunes a viernes, hora 6, zona <code>SA Pacific Standard Time</code>.</p>
+<ol>
+<li><strong><code>Hoy</code></strong>: Redactar → <code>formatDateTime(convertFromUtc(utcNow(), 'SA Pacific Standard Time'), 'yyyy-MM-dd')</code>.</li>
+<li><strong><code>Cortes</code></strong>: <em>Obtener elementos</em> en <code>Pen_Ausencias</code>, filtro <code>FechaCorte eq '@{outputs('Hoy')}'</code>.</li>
+<li><strong><code>Regresos</code></strong>: <em>Obtener elementos</em> en <code>Pen_Ausencias</code>, filtro <code>FechaRegreso eq '@{outputs('Hoy')}'</code>.</li>
+<li><strong><code>PorCadaCorte</code></strong> (simultaneidad 1). Por cada <strong>pool</strong> (<code>General</code>, <code>Importantes</code>) del ejecutivo que se ausenta:</li>
+<li>Lee sus <strong>pendientes como activo</strong> en ese pool: <code>IdActivo eq {ID} and EstadoCarga eq 'Pendiente' and {filtro de pool}</code>, orden <code>FechaSiniestro asc</code>.</li>
+<li><strong>Candidatos:</strong> filas de <code>Pen_PesosPool</code> del pool, <code>Activo = Sí</code>, con ejecutivo <code>Estado Activo</code> y <code>RecibeCasos</code> Sí, <strong>sin ausencia hoy</strong> (no tiene <code>FechaCorte</code> ≤ hoy &lt; <code>FechaRegreso</code>) y distintos del que se ausenta.</li>
+<li>Si <strong>no hay candidatos:</strong> escribe en <code>Pen_Bitacora</code> «Sin candidatos en pool X: los pendientes de {nombre} se quedan con él» y continúa.</li>
+<li><strong>Reparto:</strong> usa el mismo cálculo de cuotas que el paso 5.2, con <code>W</code> = <code>PesoPendientes</code> y <code>Have</code> = pendientes que cada candidato ya tiene <strong>como activo</strong> en ese pool (<strong>[SUPUESTO A1]</strong>, confirmado como regla actual). Con <code>Entran</code> ya calculado, usa <strong>los pasos 4.7 a 4.12 de <code>AplicarRedistribucion</code></strong> (cola proporcional y actualización), pero modificando solo <strong><code>Activo</code></strong> e <strong><code>IdActivo</code></strong> (el titular <strong>no</strong> cambia).</li>
+<li>Escribe en <code>Pen_Bitacora</code>: <code>Corte {nombre}: {N} pendientes pasaron a otros activos</code>.</li>
+<li><strong><code>PorCadaRegreso</code></strong> (simultaneidad 1): <em>Obtener elementos</em> con <code>IdTitular eq {ID} and IdActivo ne {ID}</code> y para cada uno <em>Actualizar elemento</em>: <code>Activo Id</code> = <code>IdTitular</code> e <code>IdActivo</code> = <code>IdTitular</code>. Escribe <code>Regreso {nombre}: {N} asegurados volvieron a su titular</code>.<blockquote>
+<p>Los <strong>documentos ya entregados</strong> (<code>Pen_Ingresos.Portador</code>) <strong>no se tocan</strong>: se quedan con quien cubrió.</p>
+</blockquote>
+</li>
+<li><strong><code>Recalcular</code></strong>: <em>Ejecutar un flujo secundario</em> → <code>RecalcularCarga</code> (solo si hubo cortes o regresos).</li>
+</ol>
+<p><strong>Resultado esperado:</strong> con una ausencia de prueba cuyo <code>FechaCorte</code> sea hoy, sus pendientes como activo pasan a otros del pool y aparece una línea en la bitácora.</p>
+<h3>9.4 <code>IngresoCorreoPDF</code></h3>
+<p><strong>Revisado con tu solución exportada:</strong> el flujo ya tiene la regla de recepción (corte <code>HoraCorteRecepcion</code>, sábado, domingo y feriado), la carpeta del día hábil anterior y el contrato <code>Adjuntos</code> (R3). <strong>No necesita cambios</strong> por las decisiones de hoy. Lo único que debes confirmar:
+- [ ] <code>HoraCorteRecepcion</code> = <code>18</code> en <code>Pen_Config</code>.
+- [ ] El flujo <strong>no calcula</strong> <code>FechaLimite</code>: la calcula la app al registrar (paso 1.1).</p>
+<hr />
+<h2>Paso 10. Pruebas (en orden)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Prueba</th>
+<th>Resultado esperado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Registrar un ingreso con plazo de 6 el viernes 18/12</td>
+<td>Vence el 24/12/2026</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Registrar un asegurado nuevo de un RUC <strong>normal</strong></td>
+<td>La tabla muestra solo el pool General; se asigna al primero; su <code>ContP</code> de General sube 1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Registrar un asegurado nuevo de un RUC <strong>importante</strong></td>
+<td>La tabla muestra a Diana y Dayana; gana Diana por mayor déficit (peso 1,00 contra 0,15)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>RUC importante con <strong>ejecutivo fijo</strong></td>
+<td>Se asigna al fijo</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Asegurado ya existente</td>
+<td>El documento va a su activo; <code>ContP</code> no cambia</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Ejecutar <code>RecalcularCarga</code> y abrir Carga y reparto</td>
+<td>Las barras cuadran con el Padrón</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Padrón: buscar por DNI, apellido, N.º de siniestro y por ejecutivo</td>
+<td>Resultados correctos; un cubierto muestra «(cubre)»</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Ausencias: registrar una con <code>Desde</code> dentro de 10 días</td>
+<td>Muestra corte y regreso; pasa a la lista como «Programada»</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Ausencias: cruce con otra del mismo ejecutivo</td>
+<td>El botón queda bloqueado con motivo</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>ProcesarAusencias</code> con una ausencia de prueba con corte hoy</td>
+<td>Sus pendientes como activo pasan a otro; hay línea en la bitácora</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Redistribución con vista previa <strong>sin confirmar</strong></td>
+<td>Nada cambia en el Padrón</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Redistribución confirmada en un pool de prueba</td>
+<td>Cambian exactamente los de la vista previa; <code>ContP</code> y <code>ContT</code> cuadran</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Configuración: la Encargada cambia un peso y agrega una acción</td>
+<td>Se guarda; la acción aparece al reabrir la app</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Configuración como Director</td>
+<td>Todo solo lectura</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Entrar como Ejecutivo</td>
+<td>No ve Padrón ni Configuración; Carga y Ausencias en solo lectura</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Copia al expediente, creación de carpeta y guardado de respuesta tras copiar (pendiente de la parte 2)</td>
+<td>Según <code>09</code>, paso 4</td>
+</tr>
+</tbody>
+</table>
+<h2>Lo que no se puede validar desde aquí</h2>
+<ul>
+<li>Las fórmulas se escribieron contra el esquema exacto de tu <code>.msapp</code>, pero <strong>no se pueden ejecutar fuera de Power Apps Studio</strong>: si Studio marca un error, mándame la captura del texto rojo.</li>
+<li>Los nombres internos <code>TipoDoc</code>, <code>EstadoCarga</code>, <code>Titular</code> y <code>Activo</code> (y sus subcampos <code>.Value</code> o <code>.Id</code>) y los valores <code>Pendiente</code> y <code>Terminado</code> hay que confirmarlos en tu lista antes de pegar.</li>
+<li>La paginación de 11 000 filas y el límite de solicitudes diarias de los flujos se prueban con la lista real.</li>
+</ul>
+<h2>Preguntas que quedan abiertas</h2>
+<ul>
+<li>¿Ya cargaste el <strong>padrón de ~11 000 filas</strong>? (afecta a <code>IdTitular</code> e <code>IdActivo</code>).</li>
+<li>¿Quién edita <strong>plazos por tipo de documento</strong>: solo el Jefe (como lo dejé) o también la Encargada?</li>
+<li>¿El Ejecutivo puede ver <strong>su fila</strong> en el Padrón? (hoy no ve la pantalla, según V5).</li>
+<li>Confirmar que el <strong>semáforo</strong> de Ingresos compare contra <code>FechaLimite</code> (calendario), sin hábiles.</li>
+</ul>
+</main></div>
+<button class="top" onclick="scrollTo({top:0})">↑ Arriba</button>
+<script>
+(function(){
+var KEY="sctr-pension-parte3-v1",st={};
+function load(){try{st=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){st={}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+load();
+var main=document.getElementById("main"),n=0,boxes=[];
+function mk(id,label){var lb=document.createElement("label");lb.className="hecho";var c=document.createElement("input");c.type="checkbox";c.checked=!!st[id];lb.appendChild(c);lb.appendChild(document.createTextNode(label||"Hecho"));if(c.checked)lb.classList.add("on");c.addEventListener("change",function(){st[id]=c.checked?1:0;lb.classList.toggle("on",c.checked);save();upd()});boxes.push({c:c,id:id});return lb}
+// encabezados
+main.querySelectorAll("h2,h3").forEach(function(h,i){var id="h"+i;h.id=id;var t=document.createElement("span");t.className="t";while(h.firstChild)t.appendChild(h.firstChild);h.appendChild(t);h.appendChild(mk(id))});
+main.querySelectorAll("h1.part,h1").forEach(function(h,i){if(h.parentNode===main&&h.id!=="x"){h.classList.add("part");h.id="p"+i}});
+document.querySelector("main > h1").classList.remove("part");
+// tareas "[ ]"
+main.querySelectorAll("li").forEach(function(li,i){var tx=li.firstChild;if(tx&&tx.nodeType===3&&/^\s*\[ \]/.test(tx.nodeValue)){tx.nodeValue=tx.nodeValue.replace(/^\s*\[ \]\s?/,"");var id="t"+i;li.classList.add("task");var lb=document.createElement("label");var c=document.createElement("input");c.type="checkbox";c.checked=!!st[id];var sp=document.createElement("span");while(li.firstChild)sp.appendChild(li.firstChild);lb.appendChild(c);lb.appendChild(sp);li.appendChild(lb);li.classList.toggle("on",c.checked);c.addEventListener("change",function(){st[id]=c.checked?1:0;li.classList.toggle("on",c.checked);save();upd()});boxes.push({c:c,id:id})}});
+main.querySelectorAll('table').forEach(function(t){var w=document.createElement('div');w.className='tw';t.parentNode.insertBefore(w,t);w.appendChild(t)});
+// copiar
+main.querySelectorAll("pre").forEach(function(p){var w=document.createElement("div");w.className="cw";p.parentNode.insertBefore(w,p);w.appendChild(p);var b=document.createElement("button");b.className="cp";b.textContent="Copiar";b.addEventListener("click",function(){var tx=p.innerText;function ok(){b.textContent="Copiado";b.classList.add("ok");setTimeout(function(){b.textContent="Copiar";b.classList.remove("ok")},1500)}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(tx).then(ok,fb)}else fb();function fb(){var ta=document.createElement("textarea");ta.value=tx;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok()}catch(e){}document.body.removeChild(ta)}});w.appendChild(b)});
+// índice
+var nav=document.getElementById("nav"),navm=document.getElementById("navm");
+main.querySelectorAll("h1.part,h2").forEach(function(h){var a=document.createElement("a");a.href="#"+h.id;a.className=h.tagName==="H1"?"p":"s";a.dataset.t=h.id;a.textContent=(h.querySelector(".t")||h).textContent;nav.appendChild(a);var b=a.cloneNode(true);b.addEventListener("click",function(){document.querySelector("details.navm").open=false});navm.appendChild(b)});
+function upd(){var d=0;boxes.forEach(function(x){if(x.c.checked)d++});document.getElementById("pt").textContent=d+" de "+boxes.length;document.getElementById("pb").style.width=(boxes.length?100*d/boxes.length:0)+"%";
+ document.querySelectorAll("nav a.s,#navm a.s").forEach(function(a){var h=document.getElementById(a.dataset.t);var bx=h&&h.querySelector("input");a.classList.toggle("done",!!(bx&&bx.checked))})}
+document.getElementById("rs").addEventListener("click",function(){if(!confirm("¿Borrar todas las marcas?"))return;st={};save();boxes.forEach(function(x){x.c.checked=false;var l=x.c.closest("label");if(l&&l.classList.contains("hecho"))l.classList.remove("on");var li=x.c.closest("li");if(li)li.classList.remove("on")});upd()});
+upd();
+})();
+</script></body></html>
