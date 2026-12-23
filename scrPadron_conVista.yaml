@@ -1,0 +1,134 @@
+- lblPadTitulo:
+    Control: Label@2.5.1
+    Properties:
+      Text: ="Padrón de asegurados"
+      Size: =22
+      FontWeight: =FontWeight.Bold
+      Color: =colTexto
+      Height: =44
+- lblPadAyuda:
+    Control: Label@2.5.1
+    Properties:
+      Text: |-
+        ="Escribe al menos 3 caracteres del DNI, del apellido paterno o del N.º de siniestro, o elige un ejecutivo o un estado."
+      Color: =colTexto2
+      Size: =12
+      AutoHeight: =true
+- conPadFiltros:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      LayoutDirection: =LayoutDirection.Horizontal
+      LayoutWrap: =true
+      LayoutGap: =8
+      Height: =48
+      FillPortions: =0
+      LayoutMinHeight: =48
+      DropShadow: =DropShadow.None
+    Children:
+      - txtPadBuscar:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            HintText: ="DNI, apellido o N.º de siniestro"
+            Default: =""
+            DelayOutput: =true
+            Width: =320
+            Height: =40
+      - drpPadEjecutivo:
+          Control: Classic/DropDown@2.3.1
+          Properties:
+            Items: =colEjecutivos
+            AllowEmptySelection: =true
+            Default: =""
+            Width: =240
+            Height: =40
+      - drpPadEstado:
+          Control: Classic/DropDown@2.3.1
+          Properties:
+            Items: =["Todos", "Pendiente", "Terminado"]
+            Width: =170
+            Height: =40
+      - drpPadPool:
+          Control: Classic/DropDown@2.3.1
+          Properties:
+            Items: =["Todos", "General", "Importantes"]
+            Width: =170
+            Height: =40
+- lblPadConteo:
+    Control: Label@2.5.1
+    Properties:
+      Text: |-
+        =If(CountRows(galPadron.AllItems) = 0, "Sin resultados o sin búsqueda.", CountRows(galPadron.AllItems) & If(CountRows(galPadron.AllItems) >= 500, " o más (afina la búsqueda)", " asegurados"))
+      Color: =colTexto2
+      Size: =12
+      Height: =28
+- galPadron:
+    Control: Gallery@2.15.0
+    Variant: Vertical
+    Properties:
+      TemplateSize: =72
+      TemplatePadding: =0
+      Fill: =colSuperficie
+      BorderColor: =colBorde
+      BorderThickness: =1
+      FillPortions: =1
+      Items: |-
+        =SortByColumns(
+            Filter(
+                Pen_AsignacionAsegurados,
+                Len(Trim(txtPadBuscar.Text)) >= 3 || !IsBlank(drpPadEjecutivo.Selected) || drpPadEstado.Selected.Value <> "Todos",
+                Len(Trim(txtPadBuscar.Text)) < 3
+                    || StartsWith(Title, Trim(txtPadBuscar.Text))
+                    || StartsWith(ApellidoPaterno, Upper(Trim(txtPadBuscar.Text)))
+                    || StartsWith(NroSiniestroRef, Trim(txtPadBuscar.Text)),
+                IsBlank(drpPadEjecutivo.Selected)
+                    || IdTitular = drpPadEjecutivo.Selected.ID
+                    || IdActivo = drpPadEjecutivo.Selected.ID,
+                drpPadEstado.Selected.Value = "Todos" || EstadoCarga.Value = drpPadEstado.Selected.Value,
+                drpPadPool.Selected.Value = "Todos" || Importante = (drpPadPool.Selected.Value = "Importantes")
+            ),
+            "Title",
+            SortOrder.Ascending
+        )
+    Children:
+      - lblPadDoc:
+          Control: Label@2.5.1
+          Properties:
+            Text: =ThisItem.Title & " · " & ThisItem.ApellidoPaterno & " " & ThisItem.ApellidoMaterno & ", " & ThisItem.Nombres
+            FontWeight: =FontWeight.Semibold
+            Color: =colTexto
+            Size: =13
+            X: =16
+            Y: =6
+            Width: =Parent.TemplateWidth - 32
+            Height: =24
+      - lblPadSin:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Siniestro " & Coalesce(ThisItem.NroSiniestroRef, "—") & " · " & ThisItem.EstadoCarga.Value & " · " & If(ThisItem.Importante, "Importante", "General")
+            Color: =colTexto2
+            Size: =12
+            X: =16
+            Y: =28
+            Width: =Parent.TemplateWidth - 32
+            Height: =20
+      - lblPadEj:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Titular: " & ThisItem.Titular.Value & If(ThisItem.IdActivo <> ThisItem.IdTitular, " · Activo: " & ThisItem.Activo.Value & " (cubre)", "")
+            Color: =If(ThisItem.IdActivo <> ThisItem.IdTitular, colAlerta, colTexto2)
+            Size: =12
+            X: =16
+            Y: =48
+            Width: =Parent.TemplateWidth - 32
+            Height: =20
+      - recPadLinea:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =colBorde
+            X: =0
+            Y: =Parent.TemplateHeight - 1
+            Width: =Parent.TemplateWidth
+            Height: =1
