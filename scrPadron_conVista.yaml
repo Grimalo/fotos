@@ -1,100 +1,116 @@
-- lblPadTitulo:
+- lblCarTitulo:
     Control: Label@2.5.1
     Properties:
-      Text: ="Padrón de asegurados"
+      Text: ="Carga de trabajo"
       Size: =22
       FontWeight: =FontWeight.Bold
       Color: =colTexto
       Height: =44
-- lblPadAyuda:
+- lblCarAyuda:
     Control: Label@2.5.1
     Properties:
       Text: |-
-        ="Escribe al menos 3 caracteres del DNI, del apellido paterno o del N.º de siniestro, o elige un ejecutivo o un estado."
+        ="La marca oscura es la participación objetivo según el peso; la barra es lo que tiene hoy. Pendientes y terminados se equilibran por separado."
       Color: =colTexto2
       Size: =12
       AutoHeight: =true
-- conPadFiltros:
+- conPools:
     Control: GroupContainer@1.5.0
     Variant: AutoLayout
     Properties:
       LayoutDirection: =LayoutDirection.Horizontal
-      LayoutWrap: =true
       LayoutGap: =8
-      Height: =48
+      Height: =44
       FillPortions: =0
-      LayoutMinHeight: =48
+      LayoutMinHeight: =44
       DropShadow: =DropShadow.None
     Children:
-      - txtPadBuscar:
-          Control: Classic/TextInput@2.3.2
+      - btnPoolGeneral:
+          Control: Classic/Button@2.2.0
           Properties:
-            HintText: ="DNI, apellido o N.º de siniestro"
-            Default: =""
-            DelayOutput: =true
-            Width: =320
-            Height: =40
-      - drpPadEjecutivo:
-          Control: Classic/DropDown@2.3.1
-          Properties:
-            Items: =colEjecutivos
-            AllowEmptySelection: =true
-            Default: =""
-            Width: =240
-            Height: =40
-      - drpPadEstado:
-          Control: Classic/DropDown@2.3.1
-          Properties:
-            Items: =["Todos", "Pendiente", "Terminado"]
+            Text: ="Pool General"
+            OnSelect: =Set(varPoolVer, "General")
+            Fill: =If(varPoolVer = "General", colPri, colSuperficie)
+            Color: =If(varPoolVer = "General", Color.White, colPri)
+            BorderColor: =colPri
+            BorderThickness: =1
             Width: =170
             Height: =40
-      - drpPadPool:
-          Control: Classic/DropDown@2.3.1
+      - btnPoolImportantes:
+          Control: Classic/Button@2.2.0
           Properties:
-            Items: =["Todos", "General", "Importantes"]
+            Text: ="Pool Importantes"
+            OnSelect: =Set(varPoolVer, "Importantes")
+            Fill: =If(varPoolVer = "Importantes", colPri, colSuperficie)
+            Color: =If(varPoolVer = "Importantes", Color.White, colPri)
+            BorderColor: =colPri
+            BorderThickness: =1
             Width: =170
             Height: =40
-- lblPadConteo:
-    Control: Label@2.5.1
-    Properties:
-      Text: |-
-        =If(CountRows(galPadron.AllItems) = 0, "Sin resultados o sin búsqueda.", CountRows(galPadron.AllItems) & If(CountRows(galPadron.AllItems) >= 500, " o más (afina la búsqueda)", " asegurados"))
-      Color: =colTexto2
-      Size: =12
-      Height: =28
-- galPadron:
+      - btnCarRecalcular:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =If(varRecalculando, "Actualizando…", "Actualizar conteos")
+            Visible: =nfRol in ["Encargada", "Jefe"]
+            DisplayMode: =If(varRecalculando, DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =colSuperficie
+            Color: =colTexto
+            BorderColor: =colBorde
+            BorderThickness: =1
+            Width: =180
+            Height: =40
+            OnSelect: |-
+              =Set(varRecalculando, true);
+              Set(
+                  varRecResp,
+                  IfError(
+                      'SCTRPENSIÓN-RecalcularCarga'.Run(),
+                      {estado: "error", mensaje: "No se pudo actualizar. Revisa el historial del flujo."}
+                  )
+              );
+              ClearCollect(colEjecutivos, Filter(Pen_Ejecutivos, Estado.Value = "Activo"));
+              ClearCollect(colPesos, Filter(Pen_PesosPool, Activo = true));
+              Notify(varRecResp.mensaje, If(varRecResp.estado = "ok", NotificationType.Success, NotificationType.Error));
+              Set(varRecalculando, false)
+- galCarga:
     Control: Gallery@2.15.0
     Variant: Vertical
     Properties:
-      TemplateSize: =72
+      TemplateSize: =96
       TemplatePadding: =0
       Fill: =colSuperficie
       BorderColor: =colBorde
       BorderThickness: =1
-      FillPortions: =1
+      Height: =CountRows(Self.AllItems) * 96 + 2
+      FillPortions: =0
+      LayoutMinHeight: =100
       Items: |-
-        =SortByColumns(
-            Filter(
-                Pen_AsignacionAsegurados,
-                Len(Trim(txtPadBuscar.Text)) >= 3 || !IsBlank(drpPadEjecutivo.Selected) || drpPadEstado.Selected.Value <> "Todos",
-                Len(Trim(txtPadBuscar.Text)) < 3
-                    || StartsWith(Title, Trim(txtPadBuscar.Text))
-                    || StartsWith(ApellidoPaterno, Upper(Trim(txtPadBuscar.Text)))
-                    || StartsWith(NroSiniestroRef, Trim(txtPadBuscar.Text)),
-                IsBlank(drpPadEjecutivo.Selected)
-                    || IdTitular = drpPadEjecutivo.Selected.ID
-                    || IdActivo = drpPadEjecutivo.Selected.ID,
-                drpPadEstado.Selected.Value = "Todos" || EstadoCarga.Value = drpPadEstado.Selected.Value,
-                drpPadPool.Selected.Value = "Todos" || Importante = (drpPadPool.Selected.Value = "Importantes")
-            ),
-            "Title",
-            SortOrder.Ascending
+        =With(
+            {c: Filter(colPesos, Pool.Value = varPoolVer && EjecutivoId in colEjecutivos.ID)},
+            With(
+                {
+                    sP: Sum(c, PesoPendientes),
+                    sT: Sum(c, PesoTerminados),
+                    tP: Sum(c, Coalesce(ContP, 0)),
+                    tT: Sum(c, Coalesce(ContT, 0))
+                },
+                AddColumns(
+                    c,
+                    Nombre, LookUp(colEjecutivos, ID = EjecutivoId).Title,
+                    ObjP, If(sP > 0, PesoPendientes / sP, 0),
+                    RealP, If(tP > 0, Coalesce(ContP, 0) / tP, 0),
+                    ObjT, If(sT > 0, PesoTerminados / sT, 0),
+                    RealT, If(tT > 0, Coalesce(ContT, 0) / tT, 0),
+                    Ausente, EjecutivoId in colAusentesHoy.EjecutivoId
+                )
+            )
         )
     Children:
-      - lblPadDoc:
+      - lblCarNombre:
           Control: Label@2.5.1
           Properties:
-            Text: =ThisItem.Title & " · " & ThisItem.ApellidoPaterno & " " & ThisItem.ApellidoMaterno & ", " & ThisItem.Nombres
+            Text: |-
+              =ThisItem.Nombre & If(ThisItem.Ausente, " · Ausente", "") & " · objetivo " & Text(ThisItem.ObjP, "0.0%")
             FontWeight: =FontWeight.Semibold
             Color: =colTexto
             Size: =13
@@ -102,29 +118,77 @@
             Y: =6
             Width: =Parent.TemplateWidth - 32
             Height: =24
-      - lblPadSin:
+      - lblCarP:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              ="Siniestro " & Coalesce(ThisItem.NroSiniestroRef, "—") & " · " & ThisItem.EstadoCarga.Value & " · " & If(ThisItem.Importante, "Importante", "General")
+              ="Pendientes " & Coalesce(ThisItem.ContP, 0) & " (" & Text(ThisItem.RealP, "0.0%") & ")"
             Color: =colTexto2
             Size: =12
             X: =16
-            Y: =28
-            Width: =Parent.TemplateWidth - 32
+            Y: =32
+            Width: =200
+            Height: =24
+      - recCarFondoP:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =colNeutroSuave
+            X: =220
+            Y: =38
+            Width: =Parent.TemplateWidth - 240
+            Height: =12
+      - recCarBarraP:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =colPri
+            X: =220
+            Y: =38
+            Width: =(Parent.TemplateWidth - 240) * ThisItem.RealP
+            Height: =12
+      - recCarMarcaP:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =colTexto
+            X: =220 + (Parent.TemplateWidth - 240) * ThisItem.ObjP
+            Y: =34
+            Width: =3
             Height: =20
-      - lblPadEj:
+      - lblCarT:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              ="Titular: " & ThisItem.Titular.Value & If(ThisItem.IdActivo <> ThisItem.IdTitular, " · Activo: " & ThisItem.Activo.Value & " (cubre)", "")
-            Color: =If(ThisItem.IdActivo <> ThisItem.IdTitular, colAlerta, colTexto2)
+              ="Terminados " & Coalesce(ThisItem.ContT, 0) & " (" & Text(ThisItem.RealT, "0.0%") & ")"
+            Color: =colTexto2
             Size: =12
             X: =16
-            Y: =48
-            Width: =Parent.TemplateWidth - 32
+            Y: =62
+            Width: =200
+            Height: =24
+      - recCarFondoT:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =colNeutroSuave
+            X: =220
+            Y: =68
+            Width: =Parent.TemplateWidth - 240
+            Height: =12
+      - recCarBarraT:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =colInfo
+            X: =220
+            Y: =68
+            Width: =(Parent.TemplateWidth - 240) * ThisItem.RealT
+            Height: =12
+      - recCarMarcaT:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =colTexto
+            X: =220 + (Parent.TemplateWidth - 240) * ThisItem.ObjT
+            Y: =64
+            Width: =3
             Height: =20
-      - recPadLinea:
+      - recCarLinea:
           Control: Rectangle@2.3.0
           Properties:
             Fill: =colBorde
@@ -132,3 +196,276 @@
             Y: =Parent.TemplateHeight - 1
             Width: =Parent.TemplateWidth
             Height: =1
+- conRedistribucion:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      Visible: =nfRol = "Jefe"
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =8
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      PaddingTop: =12
+      PaddingBottom: =12
+      PaddingLeft: =16
+      PaddingRight: =16
+      Fill: =colSuperficie
+      BorderColor: =colBorde
+      BorderThickness: =1
+      DropShadow: =DropShadow.None
+      FillPortions: =1
+    Children:
+      - lblRedTitulo:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Redistribución (solo Jefe)"
+            FontWeight: =FontWeight.Bold
+            Color: =colTexto
+            Size: =15
+            Height: =30
+      - lblRedAyuda:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Se aplica al pool que estás viendo arriba (" & varPoolVer & "). Primero calcula la vista previa; nada cambia hasta que confirmes."
+            Color: =colTexto2
+            Size: =12
+            AutoHeight: =true
+      - drpRedAccion:
+          Control: Classic/DropDown@2.3.1
+          Properties:
+            Items: =["Rebalancear el pool", "Dar de baja a un ejecutivo"]
+            OnChange: =Set(varPlanListo, false)
+            Height: =40
+      - drpRedEjecutivo:
+          Control: Classic/DropDown@2.3.1
+          Properties:
+            Items: |-
+              =AddColumns(Filter(colPesos, Pool.Value = varPoolVer), Nombre, LookUp(colEjecutivos, ID = EjecutivoId).Title)
+            Visible: =drpRedAccion.Selected.Value = "Dar de baja a un ejecutivo"
+            OnChange: =Set(varPlanListo, false)
+            Height: =40
+      - conRedBotones:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =8
+            Height: =44
+            FillPortions: =0
+            LayoutMinHeight: =44
+            DropShadow: =DropShadow.None
+          Children:
+            - btnRedCalcular:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Calcular vista previa"
+                  Fill: =colSuperficie
+                  Color: =colPri
+                  BorderColor: =colPri
+                  BorderThickness: =1
+                  Width: =200
+                  Height: =40
+                  DisplayMode: |-
+                    =If(varRedEjecutando || (drpRedAccion.Selected.Value = "Dar de baja a un ejecutivo" && IsBlank(drpRedEjecutivo.Selected)), DisplayMode.Disabled, DisplayMode.Edit)
+                  OnSelect: |-
+                    =Set(varRedModo, If(drpRedAccion.Selected.Value = "Dar de baja a un ejecutivo", "baja", "rebalanceo"));
+                    Set(varRedBajaId, If(varRedModo = "baja", drpRedEjecutivo.Selected.EjecutivoId, 0));
+                    Set(varPlanListo, false);
+                    // 1. Candidatos del pool: reciben casos, o es el ejecutivo que sale
+                    ClearCollect(
+                        colCand,
+                        Filter(
+                            colPesos,
+                            Pool.Value = varPoolVer
+                            && (EjecutivoId = varRedBajaId || LookUp(colEjecutivos, ID = EjecutivoId).RecibeCasos = true)
+                        )
+                    );
+                    // 2. Una fila por candidato y estado
+                    ClearCollect(
+                        colBase,
+                        AddColumns(colCand, Estado, "Pendiente", W, PesoPendientes, Have, Coalesce(ContP, 0), EsBaja, EjecutivoId = varRedBajaId)
+                    );
+                    Collect(
+                        colBase,
+                        AddColumns(colCand, Estado, "Terminado", W, PesoTerminados, Have, Coalesce(ContT, 0), EsBaja, EjecutivoId = varRedBajaId)
+                    );
+                    // 3. Cuántos salen de cada uno
+                    ClearCollect(
+                        colSalen,
+                        ForAll(
+                            colBase As b,
+                            {
+                                EjecutivoId: b.EjecutivoId,
+                                Estado: b.Estado,
+                                N: If(
+                                    varRedModo = "baja",
+                                    If(b.EsBaja, b.Have, 0),
+                                    With(
+                                        {
+                                            sw: Sum(Filter(colBase, Estado = b.Estado), W),
+                                            tot: Sum(Filter(colBase, Estado = b.Estado), Have)
+                                        },
+                                        If(sw > 0, Max(0, RoundDown(b.Have - b.W / sw * tot, 0)), 0)
+                                    )
+                                )
+                            }
+                        )
+                    );
+                    // 4. Cuánto le falta a cada uno que recibe
+                    ClearCollect(
+                        colQ,
+                        ForAll(
+                            Filter(colBase, !EsBaja) As b,
+                            With(
+                                {
+                                    sw: Sum(Filter(colBase, Estado = b.Estado && !EsBaja), W),
+                                    tot: Sum(Filter(colBase, Estado = b.Estado), Have),
+                                    n: Sum(Filter(colSalen, Estado = b.Estado), N),
+                                    sale: Coalesce(LookUp(colSalen, EjecutivoId = b.EjecutivoId && Estado = b.Estado).N, 0)
+                                },
+                                {
+                                    EjecutivoId: b.EjecutivoId,
+                                    Estado: b.Estado,
+                                    W: b.W,
+                                    Ntot: n,
+                                    Q: Max(0, If(sw > 0, b.W / sw, 0) * tot - (b.Have - sale))
+                                }
+                            )
+                        )
+                    );
+                    // 5. Método del mayor resto
+                    ClearCollect(
+                        colQ2,
+                        ForAll(
+                            colQ As q,
+                            With(
+                                {
+                                    sq: Sum(Filter(colQ, Estado = q.Estado), Q),
+                                    sw: Sum(Filter(colQ, Estado = q.Estado), W)
+                                },
+                                {
+                                    EjecutivoId: q.EjecutivoId,
+                                    Estado: q.Estado,
+                                    Ntot: q.Ntot,
+                                    Raw: If(sq > 0, q.Q * q.Ntot / sq, If(sw > 0, q.W * q.Ntot / sw, 0))
+                                }
+                            )
+                        )
+                    );
+                    ClearCollect(
+                        colEntran,
+                        ForAll(
+                            colQ2 As r,
+                            With(
+                                {
+                                    falta: r.Ntot - Sum(Filter(colQ2, Estado = r.Estado), RoundDown(Raw, 0)),
+                                    mejores: CountRows(
+                                        Filter(
+                                            colQ2,
+                                            Estado = r.Estado
+                                            && (Raw - RoundDown(Raw, 0) > r.Raw - RoundDown(r.Raw, 0)
+                                                || (Raw - RoundDown(Raw, 0) = r.Raw - RoundDown(r.Raw, 0) && EjecutivoId < r.EjecutivoId))
+                                        )
+                                    )
+                                },
+                                {
+                                    EjecutivoId: r.EjecutivoId,
+                                    Estado: r.Estado,
+                                    N: RoundDown(r.Raw, 0) + If(mejores < falta, 1, 0)
+                                }
+                            )
+                        )
+                    );
+                    Set(varPlanListo, true)
+            - btnRedConfirmar:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =If(varRedEjecutando, "Aplicando…", "Confirmar redistribución")
+                  Fill: =colPri
+                  Color: =Color.White
+                  Width: =220
+                  Height: =40
+                  DisplayMode: |-
+                    =If(nfRol = "Jefe" && varPlanListo && Sum(colSalen, N) > 0 && !varRedEjecutando, DisplayMode.Edit, DisplayMode.Disabled)
+                  OnSelect: |-
+                    =Set(varRedEjecutando, true);
+                    Set(
+                        varMarcarBaja,
+                        varRedModo = "baja" && CountRows(
+                            Filter(colPesos, EjecutivoId = varRedBajaId && Pool.Value <> varPoolVer && Coalesce(ContP, 0) + Coalesce(ContT, 0) > 0)
+                        ) = 0
+                    );
+                    Set(
+                        varRedResp,
+                        IfError(
+                            'SCTRPENSIÓN-AplicarRedistribucion'.Run(
+                                nfCorreo,
+                                varRedModo,
+                                varPoolVer,
+                                Text(varRedBajaId),
+                                If(varMarcarBaja, "Sí", "No"),
+                                JSON(Filter(colSalen, N > 0), JSONFormat.Compact),
+                                JSON(Filter(colEntran, N > 0), JSONFormat.Compact)
+                            ),
+                            {estado: "error", mensaje: "No se pudo ejecutar la redistribución. Revisa el historial del flujo."}
+                        )
+                    );
+                    Notify(varRedResp.mensaje, If(varRedResp.estado = "ok", NotificationType.Success, NotificationType.Error));
+                    Set(varRedEjecutando, false);
+                    Set(varPlanListo, false);
+                    ClearCollect(colEjecutivos, Filter(Pen_Ejecutivos, Estado.Value = "Activo"));
+                    ClearCollect(colPesos, Filter(Pen_PesosPool, Activo = true))
+            - btnRedDescartar:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Descartar"
+                  Fill: =colSuperficie
+                  Color: =colTexto
+                  BorderColor: =colBorde
+                  BorderThickness: =1
+                  Width: =120
+                  Height: =40
+                  Visible: =varPlanListo
+                  OnSelect: =Set(varPlanListo, false); Clear(colSalen); Clear(colEntran)
+      - lblRedResumen:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(!varPlanListo, "", Sum(colSalen, N) & " asegurados cambian de titular en el pool " & varPoolVer & ". Nada cambia hasta que confirmes.")
+            Visible: =varPlanListo
+            Color: =colAlerta
+            Fill: =colAlertaSuave
+            PaddingLeft: =8
+            Size: =12
+            AutoHeight: =true
+      - galPlan:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Visible: =varPlanListo
+            TemplateSize: =30
+            TemplatePadding: =0
+            Height: =CountRows(Self.AllItems) * 30 + 2
+            Items: |-
+              =ForAll(
+                  colCand As c,
+                  {
+                      Nombre: LookUp(colEjecutivos, ID = c.EjecutivoId).Title,
+                      AntesP: Coalesce(c.ContP, 0),
+                      AntesT: Coalesce(c.ContT, 0),
+                      DespP: Coalesce(c.ContP, 0) - Sum(Filter(colSalen, EjecutivoId = c.EjecutivoId && Estado = "Pendiente"), N) + Sum(Filter(colEntran, EjecutivoId = c.EjecutivoId && Estado = "Pendiente"), N),
+                      DespT: Coalesce(c.ContT, 0) - Sum(Filter(colSalen, EjecutivoId = c.EjecutivoId && Estado = "Terminado"), N) + Sum(Filter(colEntran, EjecutivoId = c.EjecutivoId && Estado = "Terminado"), N)
+                  }
+              )
+          Children:
+            - lblPlanFila:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =ThisItem.Nombre & " · pendientes " & ThisItem.AntesP & " → " & ThisItem.DespP & " · terminados " & ThisItem.AntesT & " → " & ThisItem.DespT
+                  Color: =colTexto
+                  Size: =12
+                  X: =8
+                  Y: =4
+                  Width: =Parent.TemplateWidth - 16
+                  Height: =22
