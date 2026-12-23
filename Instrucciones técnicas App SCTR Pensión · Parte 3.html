@@ -3,22 +3,21 @@ https://mapfrecorp-my.sharepoint.com/personal/sctrpension_mapfre_com_pe
 
 PASO ACTUAL
 
-Clic derecho en scrPadron → Duplicar pantalla y renombra la copia a scrCarga. En su conVista, borra los 5 controles del padrón.
-Abre scrCarga_conVista.yaml con el Bloc de notas, cópialo todo y pégalo en el conVista vacío de scrCarga.
-OnVisible de scrCarga. Borra lo que tiene y pega:
-Set(varVista; "carga");;
-Set(varPoolVer; Coalesce(varPoolVer; "General"));;
-Set(varPlanListo; false);;
-Set(varRedEjecutando; false);;
-Set(varRecalculando; false);;
+Clic derecho en scrCarga → Duplicar pantalla y renombra la copia a scrAusencias. En su conVista (el número nuevo), borra los controles de la copia: los que terminan en _1 o _2, nunca los que no tienen número.
+Abre el YAML con el Bloc de notas, cópialo todo y pégalo en ese conVista vacío.
+OnVisible de scrAusencias. Borra lo que tiene y pega:
+Set(varVista; "ausencias");;
+Set(varAusCorte; Blank());;
+Set(varAusRegreso; Blank());;
 ClearCollect(colEjecutivos; Filter(Pen_Ejecutivos; Estado.Value = "Activo"));;
-ClearCollect(colPesos; Filter(Pen_PesosPool; Activo = true));;
 ClearCollect(
-    colAusentesHoy;
-    AddColumns(Filter(Pen_Ausencias; FechaCorte <= Today() && FechaRegreso > Today()); EjecutivoId; Ejecutivo.Id)
-)
-Desplegable de ejecutivos. En drpRedEjecutivo → panel derecho → Value → Nombre.
-Menú. En galMenu → OnSelect de las 5 pantallas (scrPanel, scrRegistrar, scrIngresos, scrPadron y scrCarga), borra lo que tiene y pega:
+    colAusencias;
+    AddColumns(Filter(Pen_Ausencias; Hasta >= DateAdd(Today(); -60; TimeUnit.Days)); EjecutivoId; Ejecutivo.Id)
+);;
+Set(varN; Value(LookUp(Pen_Config; Title = "DiasHabilesAntesAusencia").Valor));;
+Set(varM; Value(LookUp(Pen_Config; Title = "DiasReactivacion").Valor))
+Desplegable de ejecutivos. En drpAusEjecutivo → panel derecho → Value → Title.
+Menú. En galMenu → OnSelect de las 6 pantallas, borra lo que tiene y pega:
 Navigate(
     Switch(
         ThisItem.Id;
@@ -27,8 +26,8 @@ Navigate(
         "ingresos"; scrIngresos;
         "padron"; scrPadron;
         "carga"; scrCarga;
+        "ausencias"; scrAusencias;
         scrPanel
     );
     ScreenTransition.None
 )
-Guarda.
