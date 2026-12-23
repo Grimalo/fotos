@@ -31,3 +31,41 @@ Navigate(
     );
     ScreenTransition.None
 )
+
+
+
+
+PASO ACTUAL
+
+1. galCarga → Items. Borra todo y pega:
+
+With(
+    {c: Filter(colPesos; Pool.Value = varPoolVer && EjecutivoId in colEjecutivos.ID)};
+    With(
+        {
+            sP: Sum(c; PesoPendientes);
+            sT: Sum(c; PesoTerminados);
+            tP: Sum(c; Coalesce(ContP; 0));
+            tT: Sum(c; Coalesce(ContT; 0))
+        };
+        AddColumns(
+            c;
+            NomEj; LookUp(colEjecutivos; ID = EjecutivoId).Title;
+            ObjP; If(sP > 0; PesoPendientes / sP; 0);
+            RealP; If(tP > 0; Coalesce(ContP; 0) / tP; 0);
+            ObjT; If(sT > 0; PesoTerminados / sT; 0);
+            RealT; If(tT > 0; Coalesce(ContT; 0) / tT; 0);
+            Ausente; EjecutivoId in colAusentesHoy.EjecutivoId
+        )
+    )
+)
+
+2. lblCarNombre → Text (dentro de galCarga). Borra todo y pega:
+
+ThisItem.NomEj & If(ThisItem.Ausente; " · Ausente"; "") & " · objetivo " & Text(ThisItem.ObjP; "0.0%")
+
+3. drpRedEjecutivo → Items. Borra todo y pega:
+
+AddColumns(Filter(colPesos; Pool.Value = varPoolVer); NomEj; LookUp(colEjecutivos; ID = EjecutivoId).Title)
+
+Luego, en el panel derecho → Value → NomEj.
