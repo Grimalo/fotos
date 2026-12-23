@@ -1,15 +1,3 @@
-Detalles:
-(124,7) : error PA1011 : The keyword 'Variant' is required but is missing or empty.
-(236,7) : error PA1011 : The keyword 'Variant' is required but is missing or empty.
-(491,7) : error PA1011 : The keyword 'Variant' is required but is missing or empty.
-(606,7) : error PA1011 : The keyword 'Variant' is required but is missing or empty.
-(775,7) : error PA1011 : The keyword 'Variant' is required but is missing or empty.
-
-Note:
-Make sure to use the Source Code schema, which is the only supported format. To learn more: https://go.microsoft.com/fwlink/?linkid=2299600
-
-Identificador de sesión: 89b7d109-975a-4af6-8486-28d9062d05a0
-
 - lblCfgTitulo:
     Control: Label@2.5.1
     Properties:
@@ -135,6 +123,7 @@ Identificador de sesión: 89b7d109-975a-4af6-8486-28d9062d05a0
           Height: =22
     - galCfgPesos:
         Control: Gallery@2.15.0
+        Variant: Vertical
         Properties:
           Items: =Sort(colPesos, Pool.Value & Text(EjecutivoId), SortOrder.Ascending)
           TemplateSize: =56
@@ -247,6 +236,7 @@ Identificador de sesión: 89b7d109-975a-4af6-8486-28d9062d05a0
           Height: =22
     - galCfgAcciones:
         Control: Gallery@2.15.0
+        Variant: Vertical
         Properties:
           Items: =Sort(Pen_CatRespuestas, Orden, SortOrder.Ascending)
           TemplateSize: =56
@@ -502,6 +492,7 @@ Identificador de sesión: 89b7d109-975a-4af6-8486-28d9062d05a0
           Height: =22
     - galCfgClientes:
         Control: Gallery@2.15.0
+        Variant: Vertical
         Properties:
           Items: =Sort(Pen_ClientesImportantes, Title, SortOrder.Ascending)
           TemplateSize: =56
@@ -617,6 +608,7 @@ Identificador de sesión: 89b7d109-975a-4af6-8486-28d9062d05a0
           Height: =22
     - galCfgTipos:
         Control: Gallery@2.15.0
+        Variant: Vertical
         Properties:
           Items: =Sort(Pen_CatTiposIngreso, Prioridad, SortOrder.Ascending)
           TemplateSize: =56
@@ -786,6 +778,7 @@ Identificador de sesión: 89b7d109-975a-4af6-8486-28d9062d05a0
           Height: =30
     - galCfgFeriados:
         Control: Gallery@2.15.0
+        Variant: Vertical
         Properties:
           Items: =Sort(Filter(colFeriados, Fecha >= DateAdd(Today(), -30, TimeUnit.Days)), Fecha, SortOrder.Ascending)
           TemplateSize: =28
